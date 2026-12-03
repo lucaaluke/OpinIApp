@@ -38,6 +38,7 @@
 
   h2 {
     margin: 0 var(--spacing-m);
+    padding-inline-start: var(--spacing-xs);
     font-size: var(--font-size-1);
     font-weight: var(--font-weight-light-css);
   }

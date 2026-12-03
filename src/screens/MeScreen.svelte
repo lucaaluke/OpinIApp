@@ -156,7 +156,7 @@
     box-sizing: border-box;
     display: block;
     min-block-size: 113px;
-    padding: var(--spacing-s) var(--spacing-m);
+    padding: var(--spacing-m) var(--spacing-l);
     color: inherit;
     text-decoration: none;
   }
@@ -167,7 +167,7 @@
   }
 
   .intervention p {
-    font-size: var(--font-size-5);
+    font-size: var(--font-size-4);
     font-style: italic;
     font-weight: var(--font-weight-light-css);
   }

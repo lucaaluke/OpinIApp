@@ -90,7 +90,7 @@
 
 <div class="app-shell">
   <SplashScreen>
-    <div class="app-screen" class:full-viewport={route.opinion || route.section === 'impostazioni'}>
+    <div class="app-screen" class:full-viewport={route.opinion || route.section === 'impostazioni' || route.section === 'mappa'}>
       {#if route.section === 'opinioni'}
         <OpinionsScreen opinion={route.opinion} />
       {:else if route.section === 'me'}

@@ -16,9 +16,8 @@
   const sheetId = $props.id()
   const headingId = sheetId + '-title'
 
-  let { place = null, onGlassMapChange } = $props()
+  let { place = null, placesExpanded, mapClip, onGlassMapChange, getMapInsets, onPinOpen } = $props()
   let container
-  let preview
   let closeButton
   let activePin
   let searchPin
@@ -32,6 +31,7 @@
   }
 
   async function openSheet(location, pin) {
+    onPinOpen()
     activePin?.setAttribute('aria-expanded', 'false')
     activePin = pin
     activePin.setAttribute('aria-expanded', 'true')
@@ -79,9 +79,8 @@
         center: coordinates(mapStart),
         zoom: 13,
         scrollZoom: false,
-        // Keep the frame sampleable when the page scrolls over a stationary map.
+        // Keep the frame available for the navigation bar’s glass effect.
         canvasContextAttributes: { preserveDrawingBuffer: true },
-        attributionControl: { compact: false },
         locale: {
           'Map.Title': 'Mappa interattiva di Milano',
           'NavigationControl.ZoomIn': 'Ingrandisci',
@@ -95,7 +94,7 @@
       map.once('load', () => {
         loaded = true
         mapStatus = ''
-        onGlassMapChange?.({ map, clip: preview })
+        onGlassMapChange?.({ map, clip: mapClip })
       })
       map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
 
@@ -106,7 +105,7 @@
       }
 
       map.fitBounds(bounds, {
-        padding: { top: 48, right: 32, bottom: 56, left: 32 },
+        padding: getMapInsets(),
         maxZoom: 14,
         duration: 0,
       })
@@ -125,6 +124,10 @@
   })
 
   $effect(() => {
+    if (placesExpanded) untrack(() => closeSheet(false))
+  })
+
+  $effect(() => {
     const map = view
     const location = place
     if (!map || !location) return
@@ -135,17 +138,15 @@
       && pin.position.every((value, i) => value === location.position[i]))
     searchPin = alreadyPinned ? null : addPin(map, location)
     const center = coordinates(location.position)
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !map.getBounds().contains(center)) {
-      map.jumpTo({ center, zoom: 16 })
-    } else {
-      map.easeTo({ center, zoom: 16, duration: 300 })
-    }
+    const { top, bottom } = untrack(getMapInsets)
+    const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && map.getBounds().contains(center)
+    map.easeTo({ center, zoom: 16, offset: [0, (top - bottom) / 2], duration: animate ? 300 : 0 })
   })
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
 
-<figure class="map-preview" bind:this={preview} data-node-id="44:658">
+<figure class="map-preview" data-node-id="44:658">
   <div bind:this={container} class="map-canvas" role="region" aria-label="Mappa interattiva"></div>
   {#if mapStatus}
     <p class="map-status" role="status">{mapStatus}</p>
@@ -166,12 +167,10 @@
   .map-preview {
     position: relative;
     isolation: isolate;
-    aspect-ratio: 986 / 742;
+    block-size: 100dvh;
     margin: 0;
     overflow: clip;
-    border-radius: var(--spacing-xl);
     background-color: var(--app-panel);
-    box-shadow: var(--shadow-live-panel);
   }
 
   .map-canvas {
@@ -181,13 +180,17 @@
     font-family: var(--font-family-base);
   }
 
-  .map-canvas :global(.maplibregl-ctrl-top-right .maplibregl-ctrl) {
-    margin: var(--spacing-s) var(--spacing-s) 0 0;
+  .map-canvas :global(.maplibregl-ctrl-top-right),
+  .map-canvas :global(.maplibregl-ctrl-bottom-right) {
+    inset-block: calc(var(--map-header) + var(--spacing-s)) auto;
+    max-inline-size: 100%;
   }
 
-  .map-canvas :global(.maplibregl-ctrl-group) {
-    background: transparent;
-    box-shadow: none;
+  .map-canvas :global(.maplibregl-ctrl-top-right .maplibregl-ctrl) {
+    margin: 0 var(--spacing-s) 0 0;
+    border-radius: var(--radius-pill);
+    background: var(--neutral-100);
+    box-shadow: var(--shadow-live-panel);
   }
 
   .map-canvas :global(.maplibregl-ctrl-group button) {
@@ -236,11 +239,14 @@
   }
 
   .map-canvas :global(.maplibregl-ctrl-bottom-right) {
-    max-inline-size: 100%;
+    inset-inline: var(--spacing-s) auto;
   }
 
   .map-canvas :global(.maplibregl-ctrl-attrib) {
-    margin: 0 var(--spacing-m) var(--spacing-xs);
+    box-sizing: border-box;
+    float: left;
+    max-inline-size: min(360px, calc(100vw - 3 * var(--spacing-s) - var(--touch-target-min)));
+    margin: 0;
     border-radius: var(--spacing-xs);
     background-color: var(--neutral-100);
   }
@@ -280,9 +286,8 @@
 
   .map-status {
     position: absolute;
-    inset: 50% var(--spacing-m) auto;
+    inset: calc(var(--map-header) + var(--spacing-xl)) max(var(--spacing-m), (100% - var(--app-layout-width)) / 2) auto;
     z-index: 1;
-    translate: 0 -50%;
     margin: 0;
     padding: var(--spacing-xs);
     border-radius: var(--spacing-s);
@@ -292,9 +297,9 @@
   }
 
   .sheet-dock {
-    position: fixed;
+    position: absolute;
     inset-inline: 0;
-    inset-block-end: calc(var(--navbar-bottom) + var(--navbar-height) + var(--spacing-xs));
+    inset-block-end: calc(var(--sheet-handle-size) + var(--spacing-xs));
     z-index: 1;
     box-sizing: border-box;
     inline-size: min(100%, var(--app-layout-width));
