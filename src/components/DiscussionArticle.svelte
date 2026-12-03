@@ -71,6 +71,7 @@
     border: var(--border-width) solid var(--app-border);
     border-radius: var(--font-size-8);
     background-color: var(--app-card);
+    --article-padding-extra: calc(var(--spacing-xxs) * 1.5);
     --article-motion: 240ms cubic-bezier(0.2, 0, 0, 1);
     transition: padding-block-end var(--article-motion);
   }
@@ -83,7 +84,8 @@
     box-sizing: border-box;
     inline-size: 100%;
     min-block-size: var(--touch-target-min);
-    padding: var(--spacing-s) var(--spacing-m) var(--spacing-s) var(--spacing-s);
+    padding-block: calc(var(--spacing-s) + var(--article-padding-extra));
+    padding-inline: var(--spacing-s) var(--spacing-m);
     border: 0;
     border-radius: inherit;
     background: transparent;
@@ -108,7 +110,7 @@
     box-sizing: border-box;
     inline-size: 80px;
     min-block-size: 41px;
-    border: var(--border-width) solid currentColor;
+    border: var(--border-width) solid var(--neutral-700);
     border-radius: var(--spacing-xl);
     font-size: var(--font-size-2);
     font-weight: var(--font-weight-bold-css);
@@ -139,15 +141,11 @@
   .number {
     font-size: var(--font-size-1);
     font-weight: var(--font-weight-bold-css);
-  }
-
-  .number,
-  .title {
     transition: font-size var(--article-motion);
   }
 
   .title {
-    font-size: var(--font-size-3);
+    font-size: var(--font-size-2);
     font-weight: var(--font-weight-light-css);
   }
 
@@ -167,20 +165,23 @@
 
   .expanded {
     --article-motion: 300ms cubic-bezier(0.2, 0, 0, 1);
-    padding-block-end: var(--spacing-m);
+    padding-block-end: calc(var(--spacing-m) + var(--article-padding-extra));
   }
 
   .expanded .article-trigger {
-    padding-block-end: 0;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    padding-block-end: var(--article-padding-extra);
+  }
+
+  .expanded .change {
+    display: none;
   }
 
   .expanded .number {
     font-size: var(--font-size-2);
-    font-weight: var(--font-weight-light-css);
   }
 
   .expanded .title {
-    font-size: var(--font-size-2);
     font-weight: var(--font-weight-bold-css);
   }
 
