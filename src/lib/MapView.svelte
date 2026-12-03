@@ -16,8 +16,9 @@
   const sheetId = $props.id()
   const headingId = sheetId + '-title'
 
-  let { place = null } = $props()
+  let { place = null, onGlassMapChange } = $props()
   let container
+  let preview
   let closeButton
   let activePin
   let searchPin
@@ -78,6 +79,8 @@
         center: coordinates(mapStart),
         zoom: 13,
         scrollZoom: false,
+        // Keep the frame sampleable when the page scrolls over a stationary map.
+        canvasContextAttributes: { preserveDrawingBuffer: true },
         attributionControl: { compact: false },
         locale: {
           'Map.Title': 'Mappa interattiva di Milano',
@@ -92,6 +95,7 @@
       map.once('load', () => {
         loaded = true
         mapStatus = ''
+        onGlassMapChange?.({ map, clip: preview })
       })
       map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
 
@@ -114,6 +118,7 @@
     }
 
     return () => {
+      onGlassMapChange?.(null)
       resize?.disconnect()
       map?.remove()
     }
@@ -140,7 +145,7 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<figure class="map-preview" data-node-id="44:658">
+<figure class="map-preview" bind:this={preview} data-node-id="44:658">
   <div bind:this={container} class="map-canvas" role="region" aria-label="Mappa interattiva"></div>
   {#if mapStatus}
     <p class="map-status" role="status">{mapStatus}</p>

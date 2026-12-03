@@ -79,7 +79,7 @@
   --app-disabled: var(--neutral-600);
   --app-selection: var(--500);
   --app-gradient-start: var(--color2);
-  --app-nav-background: color-mix(in srgb, var(--200) 25%, transparent);
+  --app-nav-background: color-mix(in srgb, var(--100) 44%, transparent);
   --app-nav-border: color-mix(in srgb, var(--neutral-100) 65%, transparent);
 }
 

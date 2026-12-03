@@ -19,6 +19,7 @@
     container-type: inline-size;
     --intro-entry-duration: 640ms;
     --intro-duration: 3140ms;
+    --intro-square-delay: calc(var(--intro-entry-duration) - 200ms);
     --intro-repetitions: infinite;
     --splash-background: url('../assets/splash/background.png') center / cover no-repeat;
     background: var(--splash-background);
@@ -36,7 +37,7 @@
     overflow: clip;
     background: var(--splash-background);
     animation: splash-drop var(--intro-duration) linear both;
-    animation-delay: var(--intro-entry-duration);
+    animation-delay: var(--intro-square-delay);
     animation-iteration-count: var(--intro-repetitions);
   }
 

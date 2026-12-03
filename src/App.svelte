@@ -59,6 +59,7 @@
   }
 
   let route = $state.raw(readRoute())
+  let glassMap = $state.raw(null)
   let settingsBackHref = $state('#aggiornamenti')
   let Screen = $derived(screens[route.section])
 
@@ -96,12 +97,14 @@
         <MeScreen opinion={route.opinion} />
       {:else if route.section === 'impostazioni'}
         <SettingsScreen backHref={settingsBackHref} />
+      {:else if route.section === 'mappa'}
+        <MapScreen onGlassMapChange={map => (glassMap = map)} />
       {:else}
         <Screen />
       {/if}
     </div>
     {#if !route.opinion}
-      <LiveTabBar active={route.section} />
+      <LiveTabBar active={route.section} map={route.section === 'mappa' ? glassMap : null} />
     {/if}
   </SplashScreen>
 </div>

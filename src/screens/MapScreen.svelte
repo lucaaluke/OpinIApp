@@ -5,6 +5,7 @@
   import { mapPlaces, searchPlaces } from '../lib/placeSearch.js'
 
   const mapView = import('../lib/MapView.svelte')
+  let { onGlassMapChange } = $props()
 
   let query = $state('')
   let results = $state(mapPlaces)
@@ -87,7 +88,7 @@
       {#await mapView}
         <p class="map-placeholder" role="status">Caricamento mappa…</p>
       {:then { default: MapView }}
-        <MapView place={selected} />
+        <MapView place={selected} {onGlassMapChange} />
       {:catch}
         <p class="map-placeholder" role="status">Impossibile caricare la mappa. Riprova tra poco.</p>
       {/await}

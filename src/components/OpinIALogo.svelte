@@ -95,22 +95,23 @@
 
   .vector-center {
     animation-name: logo-vector-center;
+    animation-delay: var(--intro-square-delay);
   }
 
   @keyframes logo-enter {
     0% {
       translate: -50% calc(100dvh - 50%);
-      animation-timing-function: cubic-bezier(0.15, 0.75, 0.22, 1);
+      animation-timing-function: cubic-bezier(0.18, 0.68, 0.26, 1);
     }
 
     72% {
-      translate: -50% calc(-50% - var(--spacing-s));
-      animation-timing-function: ease-in-out;
+      translate: -50% calc(-50% - var(--spacing-s) - var(--spacing-xxs));
+      animation-timing-function: cubic-bezier(0.40, 0, 0.35, 1);
     }
 
     90% {
       translate: -50% calc(-50% + var(--spacing-xxs));
-      animation-timing-function: ease-out;
+      animation-timing-function: cubic-bezier(0.35, 0, 0.30, 1);
     }
 
     100% {
@@ -118,23 +119,23 @@
     }
   }
 
-  /* Keep the pre-hold motion times on the shared 3140ms timeline. */
+  /* The parentheses start immediately and keep their original travel time. */
   @keyframes logo-vector-left {
-    0%, 7.7928343949% {
+    0% {
       transform: translateX(0);
-      animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.6, 1);
     }
-    17.1562898089%, 100% {
+    9.3634554140%, 100% {
       transform: translateX(-191px);
     }
   }
 
   @keyframes logo-vector-right {
-    0%, 7.7743232484% {
+    0% {
       transform: translateX(0);
-      animation-timing-function: cubic-bezier(0.42, 0, 1, 1);
+      animation-timing-function: cubic-bezier(0.38, 0, 0.6, 1);
     }
-    17.1600318471%, 100% {
+    9.3857085987%, 100% {
       transform: translateX(204.47938537597656px);
     }
   }

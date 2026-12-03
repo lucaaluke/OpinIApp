@@ -3,8 +3,15 @@
   import updates from '../assets/icons/nav-document.svg'
   import user from '../assets/icons/nav-user.svg'
   import mapPin from '../assets/icons/nav-map.svg'
+  import { attachNavbarGlass } from '../lib/navbarGlass.js'
 
-  let { active = 'aggiornamenti' } = $props()
+  let { active = 'aggiornamenti', map = null } = $props()
+  let bar = $state()
+  let canvas = $state()
+
+  $effect(() => {
+    if (map && bar && canvas) return attachNavbarGlass(bar, canvas, map)
+  })
   const tabs = [
     { key: 'aggiornamenti', label: 'Aggiornamenti', icon: updates, width: '20.9669px', height: '23.3333px', ids: ['21:2110', '41:214', '44:602', '44:1136', '44:1225'] },
     { key: 'me', label: 'Me', icon: user, width: '21.6049px', height: '24.1539px', ids: ['21:2119', '41:223', '44:611', '44:1145', '44:1234'] },
@@ -18,18 +25,21 @@
 </script>
 
 <nav class="navbar-dock" data-node-id={navIds[frameIndex]} aria-label="Sezioni dell’app">
-  <ul class="navbar" class:no-selection={selectedIndex < 0} data-node-id={barIds[frameIndex]} style:--selected-index={selectedIndex < 0 ? 1 : selectedIndex}>
-    {#each tabs as tab (tab.label)}
-      <li data-node-id={tab.ids[frameIndex]}>
-        <a class="tab" class:current={active === tab.key} href={'#' + tab.key} aria-current={active === tab.key ? 'page' : undefined}>
-          <span class="tab-icon">
-            <LiveIcon asset={tab.icon} width={tab.width} height={tab.height} />
-          </span>
-          <span>{tab.label}</span>
-        </a>
-      </li>
-    {/each}
-  </ul>
+  <div class="navbar-glass" bind:this={bar}>
+    <canvas class="glass-refraction" bind:this={canvas} aria-hidden="true" hidden></canvas>
+    <ul class="navbar" class:no-selection={selectedIndex < 0} data-node-id={barIds[frameIndex]} style:--selected-index={selectedIndex < 0 ? 1 : selectedIndex}>
+      {#each tabs as tab (tab.label)}
+        <li data-node-id={tab.ids[frameIndex]}>
+          <a class="tab" class:current={active === tab.key} href={'#' + tab.key} aria-current={active === tab.key ? 'page' : undefined}>
+            <span class="tab-icon">
+              <LiveIcon asset={tab.icon} width={tab.width} height={tab.height} />
+            </span>
+            <span>{tab.label}</span>
+          </a>
+        </li>
+      {/each}
+    </ul>
+  </div>
 </nav>
 
 <style>
@@ -44,7 +54,46 @@
     padding-inline: var(--spacing-m);
   }
 
+  .navbar-glass {
+    position: relative;
+    border-radius: var(--radius-pill);
+    background-color: var(--200);
+    box-shadow: 0 var(--spacing-xxs) var(--spacing-s) color-mix(in srgb, var(--neutral-b) 16%, transparent);
+  }
+
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .navbar-glass {
+      background-color: var(--app-nav-background);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+    }
+  }
+
+  .navbar-glass::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 var(--border-width) 0 color-mix(in srgb, var(--neutral-100) 78%, transparent);
+  }
+
+  .glass-refraction {
+    display: block;
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .glass-refraction[hidden] {
+    visibility: hidden;
+  }
+
   .navbar {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: center;
@@ -54,8 +103,6 @@
     padding: var(--spacing-xxs) var(--spacing-xs);
     border: var(--border-width) solid var(--app-nav-border);
     border-radius: var(--radius-pill);
-    background-color: var(--app-nav-background);
-    backdrop-filter: blur(var(--spacing-xxs));
     list-style: none;
     --selection-motion: 300ms cubic-bezier(0.2, 0, 0, 1);
   }
