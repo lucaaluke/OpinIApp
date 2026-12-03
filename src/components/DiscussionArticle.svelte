@@ -1,0 +1,251 @@
+<script>
+  import LiveIcon from './LiveIcon.svelte'
+  import up from '../assets/live/arrow-up.svg'
+  import chevron from '../assets/live/chevron.svg'
+
+  let {
+    nodeId,
+    number,
+    title,
+    change,
+    paragraphs,
+    opinionCount,
+    emphasized = false,
+    expanded = false,
+    onToggle,
+  } = $props()
+
+  const panelId = $props.id()
+</script>
+
+<li class="article-row" class:emphasized class:expanded data-node-id={expanded ? '33:3542' : nodeId}>
+  <button
+    type="button"
+    class="article-trigger"
+    aria-expanded={expanded}
+    aria-controls={panelId}
+    onclick={onToggle}
+  >
+    <span class="change">
+      <LiveIcon asset={up} width="18px" />
+      <span>{change}</span>
+    </span>
+    <span class="article-label">
+      <span class="number">{number}</span>
+      <span class="title">{title}</span>
+    </span>
+    <span class="chevron">
+      <LiveIcon asset={chevron} width="18px" height="10px" />
+    </span>
+  </button>
+  <div class="article-detail" id={panelId} inert={!expanded} data-node-id="33:3634">
+    <div class="article-detail-clip">
+      <div class="article-detail-content">
+        <div class="article-text" data-node-id="33:3636">
+          {#each paragraphs as paragraph}
+            <p>{paragraph}</p>
+          {/each}
+        </div>
+        <p class="opinion-count" data-node-id="33:3637">Opinioni attuali: {opinionCount}</p>
+      </div>
+    </div>
+  </div>
+</li>
+
+<style>
+  .article-row {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-block-size: 0;
+    padding-block-end: 0;
+    border: var(--border-width) solid var(--neutral-700);
+    border-radius: var(--font-size-8);
+    background-color: var(--neutral-100);
+    --article-motion: 240ms cubic-bezier(0.2, 0, 0, 1);
+    transition: min-block-size var(--article-motion), padding-block-end var(--article-motion);
+  }
+
+  .article-trigger {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: var(--spacing-s);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--touch-target-min);
+    padding: var(--spacing-s) var(--spacing-m) var(--spacing-s) var(--spacing-s);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: padding-block-end var(--article-motion);
+    scroll-margin-block-end: calc(var(--spacing-xxl) + var(--spacing-xxl) + var(--spacing-l));
+  }
+
+  .article-trigger:focus-visible {
+    outline: var(--border-width) solid var(--600);
+    outline-offset: calc(-1 * var(--spacing-xxs));
+  }
+
+  .change {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    box-sizing: border-box;
+    inline-size: 80px;
+    min-block-size: 41px;
+    border: var(--border-width) solid currentColor;
+    border-radius: var(--spacing-xl);
+    font-size: var(--font-size-2);
+    font-weight: var(--font-weight-bold-css);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .article-label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .number {
+    font-size: var(--font-size-1);
+    font-weight: var(--font-weight-bold-css);
+  }
+
+  .number,
+  .title {
+    transition: font-size var(--article-motion);
+  }
+
+  .title {
+    font-size: var(--font-size-3);
+    font-weight: var(--font-weight-light-css);
+  }
+
+  .emphasized .number {
+    font-size: var(--font-size-2);
+    font-weight: var(--font-weight-medium-css);
+  }
+
+  .emphasized .title {
+    font-size: var(--font-size-2);
+    font-weight: var(--font-weight-bold-css);
+  }
+
+  .chevron {
+    display: grid;
+    grid-template: 100% / 100%;
+    place-items: center;
+    inline-size: 10px;
+    block-size: 18px;
+  }
+
+  .chevron > :global(.live-icon) {
+    grid-area: 1 / 1;
+    rotate: 90deg;
+    transition: rotate var(--article-motion);
+  }
+
+  .expanded {
+    --article-motion: 300ms cubic-bezier(0.2, 0, 0, 1);
+    min-block-size: 386px;
+    padding-block-end: var(--spacing-s);
+  }
+
+  .expanded .article-trigger {
+    padding-block-end: 0;
+  }
+
+  .expanded .number {
+    font-size: var(--font-size-2);
+    font-weight: var(--font-weight-light-css);
+  }
+
+  .expanded .title {
+    font-size: var(--font-size-2);
+    font-weight: var(--font-weight-bold-css);
+  }
+
+  .expanded .chevron > :global(.live-icon) {
+    rotate: 180deg;
+  }
+
+  .article-detail {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--article-motion);
+  }
+
+  .expanded .article-detail {
+    grid-template-rows: 1fr;
+  }
+
+  .article-detail-clip {
+    min-block-size: 0;
+    overflow: clip;
+  }
+
+  .article-detail-content {
+    padding: var(--spacing-s) var(--spacing-s) 0;
+    overflow-wrap: anywhere;
+  }
+
+  .article-text {
+    max-inline-size: 270px;
+    font-size: var(--font-size-3);
+    font-weight: var(--font-weight-light-css);
+    white-space: pre-line;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .opinion-count {
+    margin-block-start: var(--spacing-m);
+    margin-inline-end: var(--spacing-xs);
+    font-size: var(--font-size-1);
+    font-weight: var(--font-weight-medium-css);
+    color: transparent;
+    background-image: linear-gradient(
+      90.63021875319615deg,
+      var(--color2) 1.1592%,
+      var(--color3) 27.883%,
+      var(--color4) 41.245%,
+      var(--color5) 54.607%
+    );
+    background-clip: text;
+  }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    .opinion-count {
+      color: inherit;
+      background-image: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .article-row,
+    .expanded {
+      --article-motion: 0ms;
+    }
+  }
+
+  @container live-panel (max-width: 17rem) {
+    .article-trigger {
+      gap: var(--spacing-xs);
+      padding-inline: var(--spacing-xs) var(--spacing-s);
+    }
+
+    .change {
+      inline-size: auto;
+      padding-inline: var(--spacing-xs);
+    }
+  }
+</style>

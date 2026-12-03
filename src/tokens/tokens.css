@@ -1,0 +1,67 @@
+:root {
+  /* Figma: Global / Mode 1 */
+  --100: #dbe6fe;
+  --200: #b8ccfe;
+  --300: #93b0fc;
+  --400: #7998f9;
+  --500: #4e73f5;
+  --600: #3a57d2;
+  --700: #273fb0;
+  --800: #182a8d;
+  --900: #0e1c75;
+  --font-size-1: 14px;
+  --font-size-2: 16px;
+  --font-size-3: 18px;
+  --font-size-4: 20px;
+  --font-size-5: 24px;
+  --font-size-6: 28px;
+  --font-size-7: 32px;
+  --font-size-8: 40px;
+  --font-size-9: 48px;
+  --font-size-10: 56px;
+  --font-weight-light: "45 Light";
+  --font-weight-medium: "55 Roman";
+  --font-weight-bold: "65 Medium";
+  --spacing-xxs: 4px;
+  --spacing-xs: 8px;
+  --spacing-s: 16px;
+  --spacing-m: 24px;
+  --spacing-l: 32px;
+  --spacing-xl: 40px;
+  --spacing-xxl: 48px;
+  --neutral-b: #112034;
+  --neutral-100: #f6f7fb;
+  --neutral-200: #f1f2f9;
+  --neutral-300: #e4e6f2;
+  --neutral-400: #d5daec;
+  --neutral-500: #c7cde6;
+  --neutral-600: #b9c0df;
+  --neutral-700: #9da7d2;
+  --neutral-800: #8f9acc;
+  --neutral-900: #818ec5;
+
+  /* Figma: Specific / Mode 1 */
+  --icon-size-s: 16px;
+  --icon-size-m: 24px;
+  --icon-size-l: 32px;
+  --icon-size-xl: 48px;
+  --icon-size-xxl: 64px;
+
+  /* OpinIA Figma variables for the article opinions gradient. */
+  --color2: #4e73f5;
+  --color3: #8b89e8;
+  --color4: #dfc2f2;
+  --color5: #ffdde2;
+
+  /* OpinIA web typography and effects. */
+  --font-family-base: "Neue Haas Grotesk Display Pro", Helvetica, sans-serif;
+  --font-weight-light-css: 400;
+  --font-weight-medium-css: 450;
+  --font-weight-bold-css: 500;
+  --line-height-base: 1.2;
+  --border-width: 1px;
+  --touch-target-min: 44px;
+  --radius-pill: 999px;
+  --shadow-live-chart: 0 0 var(--spacing-xs) color-mix(in srgb, var(--neutral-b) 9%, transparent);
+  --shadow-live-panel: 0 0 var(--spacing-xs) color-mix(in srgb, var(--neutral-b) 5%, transparent);
+}
