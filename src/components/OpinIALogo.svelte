@@ -59,6 +59,7 @@
     block-size: auto;
     overflow: visible;
     color: var(--neutral-b);
+    animation: logo-enter var(--intro-entry-duration) both;
     --logo-cover-scale: 32.566890716552734;
   }
 
@@ -78,6 +79,7 @@
     transform-box: fill-box;
     transform-origin: center;
     animation-duration: var(--intro-duration);
+    animation-delay: var(--intro-entry-duration);
     animation-timing-function: linear;
     animation-iteration-count: var(--intro-repetitions);
     animation-fill-mode: both;
@@ -93,6 +95,27 @@
 
   .vector-center {
     animation-name: logo-vector-center;
+  }
+
+  @keyframes logo-enter {
+    0% {
+      translate: -50% calc(100dvh - 50%);
+      animation-timing-function: cubic-bezier(0.15, 0.75, 0.22, 1);
+    }
+
+    72% {
+      translate: -50% calc(-50% - var(--spacing-s));
+      animation-timing-function: ease-in-out;
+    }
+
+    90% {
+      translate: -50% calc(-50% + var(--spacing-xxs));
+      animation-timing-function: ease-out;
+    }
+
+    100% {
+      translate: -50% -50%;
+    }
   }
 
   /* Keep the pre-hold motion times on the shared 3140ms timeline. */
@@ -127,6 +150,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .frame-94,
     .vector {
       animation-name: none;
     }

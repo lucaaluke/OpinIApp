@@ -39,6 +39,7 @@
   --neutral-700: #9da7d2;
   --neutral-800: #8f9acc;
   --neutral-900: #818ec5;
+  --dark-surface: #19304d;
 
   /* Figma: Specific / Mode 1 */
   --icon-size-s: 16px;
@@ -52,16 +53,52 @@
   --color3: #8b89e8;
   --color4: #dfc2f2;
   --color5: #ffdde2;
+  --text-gradient-duration: 3s;
 
   /* OpinIA web typography and effects. */
   --font-family-base: "Neue Haas Grotesk Display Pro", Helvetica, sans-serif;
   --font-weight-light-css: 400;
   --font-weight-medium-css: 450;
-  --font-weight-bold-css: 500;
+  --font-weight-bold-css: 700;
   --line-height-base: 1.2;
   --border-width: 1px;
   --touch-target-min: 44px;
   --radius-pill: 999px;
   --shadow-live-chart: 0 0 var(--spacing-xs) color-mix(in srgb, var(--neutral-b) 9%, transparent);
   --shadow-live-panel: 0 0 var(--spacing-xs) color-mix(in srgb, var(--neutral-b) 5%, transparent);
+
+  --app-background: var(--neutral-400);
+  --app-panel: var(--neutral-300);
+  --app-card: var(--neutral-100);
+  --app-text: var(--neutral-b);
+  --app-secondary: var(--neutral-700);
+  --app-border: var(--neutral-700);
+  --app-accent: var(--500);
+  --app-action: var(--600);
+  --app-link: var(--700);
+  --app-disabled: var(--neutral-600);
+  --app-selection: var(--500);
+  --app-gradient-start: var(--color2);
+  --app-nav-background: color-mix(in srgb, var(--200) 25%, transparent);
+  --app-nav-border: color-mix(in srgb, var(--neutral-100) 65%, transparent);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --app-background: var(--neutral-b);
+  --app-panel: var(--dark-surface);
+  --app-card: var(--neutral-b);
+  --app-text: var(--neutral-100);
+  --app-secondary: var(--neutral-600);
+  --app-border: var(--neutral-100);
+  --app-accent: var(--400);
+  --app-action: var(--300);
+  --app-link: var(--300);
+  --app-disabled: var(--neutral-800);
+  --app-selection: var(--700);
+  --app-gradient-start: var(--300);
+  --app-nav-background: color-mix(in srgb, var(--200) 95%, transparent);
+  --app-nav-border: transparent;
+  --shadow-live-chart: 0 0 var(--spacing-xxs) color-mix(in srgb, var(--neutral-100) 10%, transparent);
+  --shadow-live-panel: 0 0 var(--spacing-xxs) color-mix(in srgb, var(--neutral-100) 5%, transparent);
 }

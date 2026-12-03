@@ -1,0 +1,371 @@
+<script module>
+  import { LngLatBounds, Map as MapLibre, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl'
+  import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+  import 'maplibre-gl/dist/maplibre-gl.css'
+  import { mapPlaces, mapStart } from './placeSearch.js'
+
+  setWorkerUrl(workerUrl)
+</script>
+
+<script>
+  import { onMount, tick, untrack } from 'svelte'
+  import LiveIcon from '../components/LiveIcon.svelte'
+  import closeIcon from '../assets/icons/close.svg'
+
+  const unavailable = 'Impossibile caricare la mappa. Riprova tra poco.'
+  const sheetId = $props.id()
+  const headingId = sheetId + '-title'
+
+  let { place = null } = $props()
+  let container
+  let closeButton
+  let activePin
+  let searchPin
+  let view = $state.raw(null)
+  let mapStatus = $state('Caricamento mappa…')
+  let sheetPlace = $state(null)
+  let sheetOpen = $state(false)
+
+  function coordinates([lat, lon]) {
+    return [lon, lat]
+  }
+
+  async function openSheet(location, pin) {
+    activePin?.setAttribute('aria-expanded', 'false')
+    activePin = pin
+    activePin.setAttribute('aria-expanded', 'true')
+    sheetPlace = location
+    sheetOpen = true
+    await tick()
+    if (sheetOpen) closeButton?.focus({ preventScroll: true })
+  }
+
+  function closeSheet(restoreFocus = true) {
+    if (!sheetOpen) return
+    sheetOpen = false
+    activePin?.setAttribute('aria-expanded', 'false')
+    if (restoreFocus) activePin?.focus({ preventScroll: true })
+    activePin = null
+  }
+
+  function handleKeydown(event) {
+    if (event.key === 'Escape' && sheetOpen) closeSheet()
+  }
+
+  function addPin(map, location) {
+    const pin = document.createElement('button')
+    pin.type = 'button'
+    pin.className = 'map-pin'
+    pin.title = location.label
+    pin.setAttribute('role', 'button')
+    pin.setAttribute('aria-label', location.label)
+    pin.setAttribute('aria-expanded', 'false')
+    pin.setAttribute('aria-controls', sheetId)
+    pin.addEventListener('click', () => openSheet(location, pin))
+    return new Marker({ element: pin, anchor: 'bottom' })
+      .setLngLat(coordinates(location.position))
+      .addTo(map)
+  }
+
+  onMount(() => {
+    let map
+    let resize
+
+    try {
+      map = new MapLibre({
+        container,
+        style: 'https://tiles.openfreemap.org/styles/positron',
+        center: coordinates(mapStart),
+        zoom: 13,
+        scrollZoom: false,
+        attributionControl: { compact: false },
+        locale: {
+          'Map.Title': 'Mappa interattiva di Milano',
+          'NavigationControl.ZoomIn': 'Ingrandisci',
+          'NavigationControl.ZoomOut': 'Riduci',
+          'AttributionControl.ToggleAttribution': 'Mostra attribuzioni',
+        },
+      })
+
+      let loaded = false
+      map.on('error', () => { if (!loaded) mapStatus = unavailable })
+      map.once('load', () => {
+        loaded = true
+        mapStatus = ''
+      })
+      map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
+
+      const bounds = new LngLatBounds()
+      for (const location of mapPlaces) {
+        addPin(map, location)
+        bounds.extend(coordinates(location.position))
+      }
+
+      map.fitBounds(bounds, {
+        padding: { top: 48, right: 32, bottom: 56, left: 32 },
+        maxZoom: 14,
+        duration: 0,
+      })
+      resize = new ResizeObserver(() => map.resize())
+      resize.observe(container)
+      view = map
+    } catch {
+      mapStatus = unavailable
+    }
+
+    return () => {
+      resize?.disconnect()
+      map?.remove()
+    }
+  })
+
+  $effect(() => {
+    const map = view
+    const location = place
+    if (!map || !location) return
+
+    untrack(() => closeSheet(false))
+    searchPin?.remove()
+    const alreadyPinned = mapPlaces.some(pin => pin.label === location.label
+      && pin.position.every((value, i) => value === location.position[i]))
+    searchPin = alreadyPinned ? null : addPin(map, location)
+    const center = coordinates(location.position)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !map.getBounds().contains(center)) {
+      map.jumpTo({ center, zoom: 16 })
+    } else {
+      map.easeTo({ center, zoom: 16, duration: 300 })
+    }
+  })
+</script>
+
+<svelte:window onkeydown={handleKeydown} />
+
+<figure class="map-preview" data-node-id="44:658">
+  <div bind:this={container} class="map-canvas" role="region" aria-label="Mappa interattiva"></div>
+  {#if mapStatus}
+    <p class="map-status" role="status">{mapStatus}</p>
+  {/if}
+</figure>
+
+<div class="sheet-dock">
+  <div id={sheetId} class="place-sheet" class:open={sheetOpen} role="dialog" aria-labelledby={headingId} inert={!sheetOpen}>
+    <h2 id={headingId}>{sheetPlace?.label ?? ''}</h2>
+    <button type="button" class="close" bind:this={closeButton} aria-label="Chiudi" onclick={() => closeSheet()}>
+      <span class="close-label" aria-hidden="true">Chiudi</span>
+      <LiveIcon asset={closeIcon} width="16.7072px" height="16.7071px" />
+    </button>
+  </div>
+</div>
+
+<style>
+  .map-preview {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 986 / 742;
+    margin: 0;
+    overflow: clip;
+    border-radius: var(--spacing-xl);
+    background-color: var(--app-panel);
+    box-shadow: var(--shadow-live-panel);
+  }
+
+  .map-canvas {
+    inline-size: 100%;
+    block-size: 100%;
+    color: var(--neutral-b);
+    font-family: var(--font-family-base);
+  }
+
+  .map-canvas :global(.maplibregl-ctrl-top-right .maplibregl-ctrl) {
+    margin: var(--spacing-s) var(--spacing-s) 0 0;
+  }
+
+  .map-canvas :global(.maplibregl-ctrl-group) {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .map-canvas :global(.maplibregl-ctrl-group button) {
+    inline-size: var(--touch-target-min);
+    block-size: var(--touch-target-min);
+    border: 0;
+    background-color: transparent;
+    color: var(--neutral-b);
+  }
+
+  .map-canvas :global(.maplibregl-ctrl-group button:not(:disabled):is(:hover, :active)) {
+    background-color: transparent;
+  }
+
+  .map-canvas :global(.maplibregl-ctrl-group button:focus-visible) {
+    border-radius: var(--radius-pill);
+    box-shadow: none;
+    outline: var(--border-width) solid var(--600);
+    outline-offset: calc(-1 * var(--spacing-xxs));
+  }
+
+  .map-canvas :global(.maplibregl-ctrl-zoom-in) {
+    --zoom-icon: url('../assets/icons/plus.svg');
+  }
+
+  .map-canvas :global(.maplibregl-ctrl-zoom-out) {
+    --zoom-icon: url('../assets/icons/minus.svg');
+  }
+
+  .map-canvas :global(.maplibregl-ctrl-group .maplibregl-ctrl-icon) {
+    position: relative;
+    background-image: none;
+  }
+
+  .map-canvas :global(.maplibregl-ctrl-group .maplibregl-ctrl-icon)::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    /* Fit the diagonal artwork to the small icon grid after rotation. */
+    inline-size: calc(var(--icon-size-s) / 1.4142135623730951);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    rotate: -45deg;
+    background-color: currentColor;
+    mask: var(--zoom-icon) center / contain no-repeat;
+  }
+
+  .map-canvas :global(.maplibregl-ctrl-bottom-right) {
+    max-inline-size: 100%;
+  }
+
+  .map-canvas :global(.maplibregl-ctrl-attrib) {
+    margin: 0 var(--spacing-m) var(--spacing-xs);
+    border-radius: var(--spacing-xs);
+    background-color: var(--neutral-100);
+  }
+
+  .map-canvas :global(.maplibregl-ctrl-attrib a) {
+    color: var(--neutral-b);
+  }
+
+  .map-canvas :global(.map-pin) {
+    box-sizing: border-box;
+    inline-size: var(--touch-target-min);
+    block-size: var(--touch-target-min);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .map-canvas :global(.map-pin)::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: 0;
+    translate: -50% 0;
+    inline-size: 15px;
+    block-size: 18.7174px;
+    background-color: var(--600);
+    mask: url('../assets/icons/map-marker.svg') center / contain no-repeat;
+  }
+
+  .map-canvas :global(.map-pin:focus-visible) {
+    outline: var(--border-width) solid var(--600);
+    outline-offset: calc(-1 * var(--spacing-xxs));
+  }
+
+  .map-status {
+    position: absolute;
+    inset: 50% var(--spacing-m) auto;
+    z-index: 1;
+    translate: 0 -50%;
+    margin: 0;
+    padding: var(--spacing-xs);
+    border-radius: var(--spacing-s);
+    background-color: var(--app-card);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .sheet-dock {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: calc(var(--navbar-bottom) + var(--navbar-height) + var(--spacing-xs));
+    z-index: 1;
+    box-sizing: border-box;
+    inline-size: min(100%, var(--app-layout-width));
+    margin-inline: auto;
+    padding-inline: var(--spacing-m);
+    pointer-events: none;
+  }
+
+  .place-sheet {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-s);
+    box-sizing: border-box;
+    padding: var(--spacing-s) var(--spacing-m);
+    border: var(--border-width) solid var(--app-border);
+    border-radius: var(--spacing-xl);
+    background-color: var(--app-card);
+    box-shadow: var(--shadow-live-panel);
+    opacity: 0;
+    translate: 0 var(--spacing-l);
+    visibility: hidden;
+    transition:
+      translate 280ms cubic-bezier(0.2, 0, 0, 1),
+      opacity 200ms ease,
+      visibility 280ms;
+  }
+
+  .place-sheet.open {
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  h2 {
+    margin: 0;
+    color: var(--app-text);
+    font-size: var(--font-size-3);
+    font-weight: var(--font-weight-bold-css);
+    overflow-wrap: anywhere;
+  }
+
+  .close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    min-inline-size: var(--touch-target-min);
+    min-block-size: var(--touch-target-min);
+    padding: 0 var(--spacing-s);
+    border: var(--border-width) solid var(--app-action);
+    border-radius: var(--radius-pill);
+    background-color: var(--app-panel);
+    color: var(--app-link);
+    font: inherit;
+    font-weight: var(--font-weight-medium-css);
+    cursor: pointer;
+  }
+
+  .close:focus-visible {
+    outline: var(--border-width) solid var(--app-action);
+    outline-offset: calc(-1 * var(--spacing-xxs));
+  }
+
+  .close-label,
+  .close > :global(.live-icon) {
+    grid-area: 1 / 1;
+  }
+
+  .close-label {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .place-sheet {
+      transition: none;
+    }
+  }
+</style>

@@ -10,15 +10,18 @@
     change,
     paragraphs,
     opinionCount,
-    emphasized = false,
     expanded = false,
     onToggle,
   } = $props()
 
   const panelId = $props.id()
+  const percentFormat = new Intl.NumberFormat('it-IT', { style: 'percent', signDisplay: 'exceptZero' })
+  const countFormat = new Intl.NumberFormat('it-IT')
+  let percentage = $derived(percentFormat.format(change / 100))
+  let trend = $derived(change > 0 ? 'In aumento' : change < 0 ? 'In calo' : 'Invariato')
 </script>
 
-<li class="article-row" class:emphasized class:expanded data-node-id={expanded ? '33:3542' : nodeId}>
+<li class="article-row" class:expanded data-node-id={expanded ? '33:3542' : nodeId}>
   <button
     type="button"
     class="article-trigger"
@@ -26,12 +29,18 @@
     aria-controls={panelId}
     onclick={onToggle}
   >
-    <span class="change">
-      <LiveIcon asset={up} width="18px" />
-      <span>{change}</span>
+    <span class="change" role="img" aria-label={`${trend}: ${percentage}`}>
+      <span class="trend-icon" class:down={change < 0} aria-hidden="true">
+        {#if change === 0}
+          <span class="unchanged">=</span>
+        {:else}
+          <LiveIcon asset={up} width="18px" />
+        {/if}
+      </span>
+      <span aria-hidden="true">{percentage}</span>
     </span>
     <span class="article-label">
-      <span class="number">{number}</span>
+      <span class="number">ART. {number}</span>
       <span class="title">{title}</span>
     </span>
     <span class="chevron">
@@ -46,7 +55,7 @@
             <p>{paragraph}</p>
           {/each}
         </div>
-        <p class="opinion-count" data-node-id="33:3637">Opinioni attuali: {opinionCount}</p>
+        <p class="opinion-count gradient-text" data-node-id="33:3637">Opinioni attuali: {countFormat.format(opinionCount)}</p>
       </div>
     </div>
   </div>
@@ -59,11 +68,11 @@
     box-sizing: border-box;
     min-block-size: 0;
     padding-block-end: 0;
-    border: var(--border-width) solid var(--neutral-700);
+    border: var(--border-width) solid var(--app-border);
     border-radius: var(--font-size-8);
-    background-color: var(--neutral-100);
+    background-color: var(--app-card);
     --article-motion: 240ms cubic-bezier(0.2, 0, 0, 1);
-    transition: min-block-size var(--article-motion), padding-block-end var(--article-motion);
+    transition: padding-block-end var(--article-motion);
   }
 
   .article-trigger {
@@ -87,7 +96,7 @@
   }
 
   .article-trigger:focus-visible {
-    outline: var(--border-width) solid var(--600);
+    outline: var(--border-width) solid var(--app-action);
     outline-offset: calc(-1 * var(--spacing-xxs));
   }
 
@@ -113,6 +122,20 @@
     overflow-wrap: anywhere;
   }
 
+  .trend-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 18px;
+  }
+
+  .trend-icon.down {
+    rotate: 180deg;
+  }
+
+  .unchanged {
+    font-weight: var(--font-weight-bold-css);
+  }
+
   .number {
     font-size: var(--font-size-1);
     font-weight: var(--font-weight-bold-css);
@@ -126,16 +149,6 @@
   .title {
     font-size: var(--font-size-3);
     font-weight: var(--font-weight-light-css);
-  }
-
-  .emphasized .number {
-    font-size: var(--font-size-2);
-    font-weight: var(--font-weight-medium-css);
-  }
-
-  .emphasized .title {
-    font-size: var(--font-size-2);
-    font-weight: var(--font-weight-bold-css);
   }
 
   .chevron {
@@ -154,8 +167,7 @@
 
   .expanded {
     --article-motion: 300ms cubic-bezier(0.2, 0, 0, 1);
-    min-block-size: 386px;
-    padding-block-end: var(--spacing-s);
+    padding-block-end: var(--spacing-m);
   }
 
   .expanded .article-trigger {
@@ -197,6 +209,8 @@
   }
 
   .article-text {
+    display: grid;
+    gap: var(--spacing-xs);
     max-inline-size: 270px;
     font-size: var(--font-size-3);
     font-weight: var(--font-weight-light-css);
@@ -212,22 +226,13 @@
     margin-inline-end: var(--spacing-xs);
     font-size: var(--font-size-1);
     font-weight: var(--font-weight-medium-css);
-    color: transparent;
-    background-image: linear-gradient(
+    --text-gradient: linear-gradient(
       90.63021875319615deg,
-      var(--color2) 1.1592%,
+      var(--app-gradient-start) 1.1592%,
       var(--color3) 27.883%,
       var(--color4) 41.245%,
       var(--color5) 54.607%
     );
-    background-clip: text;
-  }
-
-  @media (prefers-contrast: more), (forced-colors: active) {
-    .opinion-count {
-      color: inherit;
-      background-image: none;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

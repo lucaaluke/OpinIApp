@@ -2,6 +2,36 @@
 
 body {
   margin: 0;
+  background-color: var(--app-background);
   font-family: var(--font-family-base);
   line-height: var(--line-height-base);
+}
+
+.gradient-text {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  color: transparent;
+  background-image: var(--text-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gradient-text {
+    background-size: 180% 100%;
+    animation: text-gradient-shift var(--text-gradient-duration) ease-in-out infinite alternate;
+  }
+}
+
+@keyframes text-gradient-shift {
+  from { background-position: left center; }
+  to { background-position: right center; }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .gradient-text {
+    color: inherit;
+    background-image: none;
+    animation: none;
+  }
 }

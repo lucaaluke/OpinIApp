@@ -1,29 +1,30 @@
+<script module>
+  // Testo vigente del Senato: https://www.senato.it/istituzione/la-costituzione
+  import constitutionArticles from '../lib/constitutionArticles.json'
+
+  const rowNodes = ['33:2973', '33:3299', '33:3343', '33:3365']
+  const firstTrends = [randomInteger(1, 9), randomInteger(-9, -1), 0]
+
+  const articles = constitutionArticles
+    .map(article => ({ ...article, opinionCount: randomInteger(12000, 51000) }))
+    .sort((a, b) => b.opinionCount - a.opinionCount)
+    .map((article, index) => ({
+      ...article,
+      nodeId: rowNodes[index],
+      change: firstTrends[index] ?? randomInteger(-9, 9),
+    }))
+
+  function randomInteger(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1))
+  }
+</script>
+
 <script>
   import LiveHeader from '../components/LiveHeader.svelte'
   import DiscussionArticle from '../components/DiscussionArticle.svelte'
   import LiveIcon from '../components/LiveIcon.svelte'
-  import LiveTabBar from '../components/LiveTabBar.svelte'
   import graph from '../assets/live/discussione-live.png'
   import search from '../assets/live/search.svg'
-
-  const articleFour = {
-    number: 'ART. 4',
-    title: 'Il diritto al lavoro',
-    change: '+3%',
-    paragraphs: [
-      'La Repubblica riconosce a tutti i cittadini il diritto al lavoro e promuove\nle condizioni che rendano\neffettivo questo diritto.',
-      "Ogni cittadino ha il dovere di svolgere, secondo le proprie possibilità e la propria scelta, un'attività o una funzione\nche concorra al progresso materiale\no spirituale della società.",
-    ],
-    opinionCount: 45633,
-  }
-
-  const articles = [
-    { id: '33:2973', emphasized: true },
-    { id: '33:3299' },
-    { id: '33:3343' },
-    { id: '33:3365' },
-  ].map(article => ({ ...articleFour, ...article }))
-
   let openArticleId = $state(null)
 </script>
 
@@ -48,31 +49,27 @@
           <LiveIcon asset={search} width="16.113px" />
         </div>
         <ul class="articles-list">
-          {#each articles as { id, ...article } (id)}
+          {#each articles as article (article.number)}
             <DiscussionArticle
-              nodeId={id}
               {...article}
-              expanded={openArticleId === id}
-              onToggle={() => (openArticleId = openArticleId === id ? null : id)}
+              expanded={openArticleId === article.number}
+              onToggle={() => (openArticleId = openArticleId === article.number ? null : article.number)}
             />
           {/each}
         </ul>
       </section>
     </div>
 
-    <LiveTabBar />
   </div>
 </div>
 
 <style>
   .live-screen {
-    min-block-size: 100dvh;
-    background-color: var(--neutral-400);
-    color: var(--neutral-b);
+    color: var(--app-text);
   }
 
   .live-layout {
-    max-inline-size: 402px;
+    max-inline-size: var(--app-layout-width);
     margin-inline: auto;
   }
 
@@ -98,7 +95,7 @@
     container: live-panel / inline-size;
     padding: var(--spacing-m);
     border-radius: var(--spacing-xl);
-    background-color: var(--neutral-300);
+    background-color: var(--app-panel);
     box-shadow: var(--shadow-live-panel);
   }
 
@@ -107,6 +104,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-xs);
+    padding-block-end: var(--spacing-s);
   }
 
   h2 {
@@ -119,7 +117,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
-    margin: var(--spacing-xs) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }

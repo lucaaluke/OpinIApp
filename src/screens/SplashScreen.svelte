@@ -17,6 +17,7 @@
     min-block-size: 100dvh;
     overflow: clip;
     container-type: inline-size;
+    --intro-entry-duration: 640ms;
     --intro-duration: 3140ms;
     --intro-repetitions: infinite;
     --splash-background: url('../assets/splash/background.png') center / cover no-repeat;
@@ -35,6 +36,7 @@
     overflow: clip;
     background: var(--splash-background);
     animation: splash-drop var(--intro-duration) linear both;
+    animation-delay: var(--intro-entry-duration);
     animation-iteration-count: var(--intro-repetitions);
   }
 
