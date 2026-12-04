@@ -89,6 +89,13 @@
         },
       })
 
+      // MapLibre starts its compact attribution control expanded.
+      const attribution = container.querySelector('details.maplibregl-ctrl-attrib.maplibregl-compact')
+      if (attribution) {
+        attribution.classList.remove('maplibregl-compact-show')
+        attribution.removeAttribute('open')
+      }
+
       let loaded = false
       map.on('error', () => { if (!loaded) mapStatus = unavailable })
       map.once('load', () => {

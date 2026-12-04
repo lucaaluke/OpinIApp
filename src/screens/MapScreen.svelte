@@ -12,7 +12,7 @@
   let selected = $state(null)
   let searchStatus = $state('')
   let pending = $state(false)
-  let expanded = $state(true)
+  let expanded = $state(false)
   let dragOffset = $state(0)
   let dragging = $state(false)
   let headerHeight = $state(0)
@@ -289,12 +289,6 @@
 
   .dragging .places-panel {
     transition: none;
-  }
-
-  @starting-style {
-    .expanded .places-panel {
-      translate: 0 calc(var(--sheet-size) - var(--sheet-handle-size));
-    }
   }
 
   h2,
