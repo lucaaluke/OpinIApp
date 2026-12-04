@@ -51,7 +51,9 @@
         >
           <div class="intervention-copy" aria-live="polite" aria-atomic="true">
             <h2 id="intervention-heading" data-node-id="44:341">
-              {#if selectedDay.upcoming}
+              {#if selectedDay.interventionTitle}
+                {selectedDay.interventionTitle}
+              {:else if selectedDay.upcoming}
                 {selectedDay.name}
               {:else}
                 Intervento di {selectedDate === today ? 'oggi' : selectedDay.name.toLowerCase()}:
