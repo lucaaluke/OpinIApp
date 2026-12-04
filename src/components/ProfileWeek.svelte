@@ -97,7 +97,7 @@
     color: var(--neutral-100);
   }
 
-  .today time {
+  .today:not(.selected) time {
     outline: var(--border-width) solid var(--app-secondary);
     outline-offset: calc(-1 * var(--border-width));
   }

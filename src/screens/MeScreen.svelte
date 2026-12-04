@@ -50,7 +50,13 @@
           aria-labelledby="intervention-heading"
         >
           <div class="intervention-copy" aria-live="polite" aria-atomic="true">
-            <h2 id="intervention-heading" data-node-id="44:341">Intervento di {selectedDate === today ? 'oggi' : selectedDay.name.toLowerCase()}:</h2>
+            <h2 id="intervention-heading" data-node-id="44:341">
+              {#if selectedDay.upcoming}
+                {selectedDay.name}
+              {:else}
+                Intervento di {selectedDate === today ? 'oggi' : selectedDay.name.toLowerCase()}:
+              {/if}
+            </h2>
             <p data-node-id="44:344">{selectedOpinion ? `“${selectedOpinion.text}”` : 'Nessuna opinione prevista'}</p>
           </div>
         </svelte:element>
