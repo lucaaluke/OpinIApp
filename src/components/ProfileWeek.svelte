@@ -6,7 +6,7 @@
   <h2 id="profile-month" data-node-id="44:1259">Novembre 2026</h2>
   <ol data-node-id="44:1261">
     {#each days as day (day.date)}
-      {@const hasGradient = day.upcoming && day.date !== selectedDate}
+      {@const hasGradient = day.gradient && day.date !== selectedDate}
       <li>
         <button
           type="button"
