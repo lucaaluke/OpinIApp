@@ -1,0 +1,8 @@
+{
+  "appId": "com.lucaaluke.opinia",
+  "appName": "OpinIA",
+  "webDir": "dist",
+  "ios": {
+    "backgroundColor": "#d5daec"
+  }
+}
