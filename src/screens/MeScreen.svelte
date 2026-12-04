@@ -57,7 +57,7 @@
                 Intervento di {selectedDate === today ? 'oggi' : selectedDay.name.toLowerCase()}:
               {/if}
             </h2>
-            <p data-node-id="44:344">{selectedOpinion ? `“${selectedOpinion.text}”` : 'Ancora nessuna opinione'}</p>
+            <p data-node-id="44:344">{selectedOpinion ? `“${selectedOpinion.text}”` : selectedDay.emptyMessage ?? 'Ancora nessuna opinione'}</p>
           </div>
         </svelte:element>
       </div>

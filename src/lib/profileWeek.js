@@ -7,7 +7,7 @@ export const days = [
   { date: 26, letter: 'G', name: 'Giovedì', text: 'Nel mio comune i posti al nido finiscono prima che molte famiglie riescano a iscriversi.' },
   { date: 27, letter: 'V', name: 'Venerdì', text: 'Nel mio quartiere è sempre più difficile trovare un medico di base.' },
   { date: 28, letter: 'S', name: 'Sabato', text: 'Con un contratto a termine è difficile trovare un proprietario disposto ad affittare.' },
-  { date: 29, letter: 'D', name: 'Domenica', gradient: true },
+  { date: 29, letter: 'D', name: 'Domenica', gradient: true, emptyMessage: 'Nessun provvedimento previsto' },
 ].map(({ text, ...day }) => {
   const upcoming = day.date > today
   return {
