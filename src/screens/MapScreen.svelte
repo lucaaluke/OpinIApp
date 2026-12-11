@@ -2,7 +2,6 @@
   import { onDestroy, onMount, tick } from 'svelte'
   import LiveHeader from '../components/LiveHeader.svelte'
   import SearchField from '../components/SearchField.svelte'
-  import { gsap } from '../lib/gsap.js'
   import { mapPlaces, searchLocalPlaces, searchPlaces } from '../lib/placeSearch.js'
 
   const mapView = import('../lib/MapView.svelte')
@@ -30,12 +29,24 @@
 
   onMount(() => {
     const panel = placesPanel
-    const ctx = gsap.context(() => {
-      setDragOffset = gsap.quickSetter(panel, '--drag-offset', 'px')
-      return () => panel.style.removeProperty('--drag-offset')
+    let active = true
+    let ctx
+    setDragOffset = offset => panel.style.setProperty('--drag-offset', `${offset}px`)
+
+    import('../lib/gsap.js').then(({ gsap }) => {
+      if (!active) return
+      ctx = gsap.context(() => {
+        setDragOffset = gsap.quickSetter(panel, '--drag-offset', 'px')
+      })
+    }).catch(() => {
+      // The panel keeps using the direct setter if the animation chunk fails to load.
     })
 
-    return () => ctx.revert()
+    return () => {
+      active = false
+      ctx?.revert()
+      panel.style.removeProperty('--drag-offset')
+    }
   })
 
   onDestroy(() => {

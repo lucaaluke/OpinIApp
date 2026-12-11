@@ -72,7 +72,7 @@
     border-radius: var(--font-size-8);
     background-color: var(--app-card);
     --article-padding-extra: calc(var(--spacing-xxs) * 1.5);
-    --article-motion: 240ms cubic-bezier(0.2, 0, 0, 1);
+    --article-motion: 340ms cubic-bezier(0.2, 0, 0, 1);
     transition: padding-block-end var(--article-motion);
   }
 
@@ -164,7 +164,7 @@
   }
 
   .expanded {
-    --article-motion: 300ms cubic-bezier(0.2, 0, 0, 1);
+    --article-motion: 420ms cubic-bezier(0.2, 0, 0, 1);
     padding-block-end: calc(var(--spacing-m) + var(--article-padding-extra));
   }
 
@@ -234,6 +234,10 @@
       var(--color4) 41.245%,
       var(--color5) 54.607%
     );
+  }
+
+  .article-row:not(.expanded) .opinion-count {
+    animation-play-state: paused;
   }
 
   @media (prefers-reduced-motion: reduce) {
