@@ -6,6 +6,35 @@ export const mapPlaces = [
   { id: 'arco', label: 'Arco della Pace', position: [45.4756927, 9.1724257] },
 ]
 
+function normalizePlaceName(value) {
+  return value.toLocaleLowerCase('it-IT').normalize('NFD').replace(/\p{M}/gu, '')
+}
+
+export function searchLocalPlaces(query) {
+  const term = normalizePlaceName(query).trim()
+  if (!term) return []
+
+  const words = term.split(/\s+/)
+  return mapPlaces.filter(place => {
+    const name = normalizePlaceName(place.label)
+    return words.every(word => name.includes(word))
+  })
+}
+
+async function fetchPlaceResponse(url, signal) {
+  let response
+  try {
+    response = await fetch(url, { signal })
+  } catch (error) {
+    if (signal?.aborted || !(error instanceof TypeError)) throw error
+  }
+
+  if (!signal?.aborted && (!response || response.status >= 500)) {
+    return fetch(url, { signal })
+  }
+  return response
+}
+
 export async function searchPlaces(query, signal) {
   const url = new URL('https://photon.komoot.io/api/')
   url.search = new URLSearchParams({
@@ -16,7 +45,7 @@ export async function searchPlaces(query, signal) {
     lang: 'default',
   }).toString()
 
-  const response = await fetch(url, { signal })
+  const response = await fetchPlaceResponse(url, signal)
   if (!response.ok) throw new Error(`Photon returned HTTP ${response.status}`)
 
   const { features } = await response.json()

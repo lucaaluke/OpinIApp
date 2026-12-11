@@ -59,7 +59,6 @@
     block-size: auto;
     overflow: visible;
     color: var(--neutral-b);
-    animation: logo-enter var(--intro-entry-duration) both;
     --logo-cover-scale: 32.566890716552734;
   }
 
@@ -78,82 +77,30 @@
   .vector {
     transform-box: fill-box;
     transform-origin: center;
-    animation-duration: var(--intro-duration);
-    animation-delay: var(--intro-entry-duration);
-    animation-timing-function: linear;
-    animation-iteration-count: var(--intro-repetitions);
-    animation-fill-mode: both;
   }
 
-  .vector-left {
-    animation-name: logo-vector-left;
-  }
-
-  .vector-right {
-    animation-name: logo-vector-right;
-  }
-
-  .vector-center {
-    animation-name: logo-vector-center;
-    animation-delay: var(--intro-square-delay);
-  }
-
-  @keyframes logo-enter {
-    0% {
-      translate: -50% calc(100dvh - 50%);
-      animation-timing-function: cubic-bezier(0.18, 0.68, 0.26, 1);
+  @media (prefers-reduced-motion: no-preference) {
+    .frame-94 {
+      /* Keep the animated distances responsive to the viewport and spacing tokens. */
+      --logo-entry-rise: 1;
+      --logo-entry-overshoot: 0;
+      --logo-entry-bounce: 0;
+      transform: translateY(calc(
+        100dvh * var(--logo-entry-rise) +
+        var(--spacing-s) * var(--logo-entry-overshoot) +
+        var(--spacing-xxs) * var(--logo-entry-bounce)
+      ));
     }
 
-    72% {
-      translate: -50% calc(-50% - var(--spacing-s) - var(--spacing-xxs));
-      animation-timing-function: cubic-bezier(0.40, 0, 0.35, 1);
+    .vector-left,
+    .vector-right {
+      --logo-vector-x: 0px;
+      transform: translateX(var(--logo-vector-x));
     }
 
-    90% {
-      translate: -50% calc(-50% + var(--spacing-xxs));
-      animation-timing-function: cubic-bezier(0.35, 0, 0.30, 1);
-    }
-
-    100% {
-      translate: -50% -50%;
-    }
-  }
-
-  /* The parentheses start immediately and keep their original travel time. */
-  @keyframes logo-vector-left {
-    0% {
-      transform: translateX(0);
-      animation-timing-function: cubic-bezier(0.38, 0, 0.6, 1);
-    }
-    9.3634554140%, 100% {
-      transform: translateX(-191px);
-    }
-  }
-
-  @keyframes logo-vector-right {
-    0% {
-      transform: translateX(0);
-      animation-timing-function: cubic-bezier(0.38, 0, 0.6, 1);
-    }
-    9.3857085987%, 100% {
-      transform: translateX(204.47938537597656px);
-    }
-  }
-
-  @keyframes logo-vector-center {
-    0%, 12.6712579618% {
-      transform: scale(1);
-      animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
-    }
-    31.6115047771%, 100% {
-      transform: scale(var(--logo-cover-scale));
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .frame-94,
-    .vector {
-      animation-name: none;
+    .vector-center {
+      --logo-cover-progress: 0;
+      transform: scale(calc(1 + (var(--logo-cover-scale) - 1) * var(--logo-cover-progress)));
     }
   }
 </style>

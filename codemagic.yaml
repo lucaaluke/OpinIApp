@@ -23,8 +23,7 @@ workflows:
             --custom-export-options '{"manageAppVersionAndBuildNumber": false}'
       - name: Archive and export the signed IPA
         script: |
-          : "${PROJECT_BUILD_NUMBER:?}"
-          build_number=$((PROJECT_BUILD_NUMBER + 1))
+          build_number=$(("${PROJECT_BUILD_NUMBER:?}" + 1))
           xcode-project build-ipa \
             --project ios/App/App.xcodeproj \
             --scheme App \

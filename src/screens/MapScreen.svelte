@@ -1,8 +1,9 @@
 <script>
-  import { onDestroy, tick } from 'svelte'
+  import { onDestroy, onMount, tick } from 'svelte'
   import LiveHeader from '../components/LiveHeader.svelte'
   import SearchField from '../components/SearchField.svelte'
-  import { mapPlaces, searchPlaces } from '../lib/placeSearch.js'
+  import { gsap } from '../lib/gsap.js'
+  import { mapPlaces, searchLocalPlaces, searchPlaces } from '../lib/placeSearch.js'
 
   const mapView = import('../lib/MapView.svelte')
   let { onGlassMapChange } = $props()
@@ -13,7 +14,7 @@
   let searchStatus = $state('')
   let pending = $state(false)
   let expanded = $state(false)
-  let dragOffset = $state(0)
+  let dragOffset = 0
   let dragging = $state(false)
   let headerHeight = $state(0)
   let request
@@ -21,9 +22,21 @@
   let mapTools
   let mapRegion = $state()
   let panelViewport
+  let placesPanel
   let panelToggle
+  let setDragOffset
   let dragStart
   let suppressClick = false
+
+  onMount(() => {
+    const panel = placesPanel
+    const ctx = gsap.context(() => {
+      setDragOffset = gsap.quickSetter(panel, '--drag-offset', 'px')
+      return () => panel.style.removeProperty('--drag-offset')
+    })
+
+    return () => ctx.revert()
+  })
 
   onDestroy(() => {
     request?.abort()
@@ -71,6 +84,7 @@
     if (dragStart?.id !== event.pointerId) return
     dragOffset = event.clientY - dragStart.y
     dragging ||= Math.abs(dragOffset) > 6
+    if (dragging) setDragOffset(dragOffset)
   }
 
   function finishDrag(event) {
@@ -80,6 +94,7 @@
     dragStart = null
     dragging = false
     dragOffset = 0
+    setDragOffset(0)
   }
 
   function togglePanel(event) {
@@ -112,7 +127,12 @@
       searchStatus = matches.length > 0 ? '' : 'Nessun luogo trovato.'
       if (matches.length > 0) selectPlace(matches[0])
     } catch {
-      if (request === controller) searchStatus = 'Ricerca non disponibile. Riprova tra poco.'
+      if (request !== controller) return
+      results = searchLocalPlaces(term)
+      searchStatus = results.length
+        ? 'Ricerca online non disponibile. Risultati dai luoghi salvati.'
+        : 'Ricerca online non disponibile. Riprova tra poco.'
+      if (results.length) selectPlace(results[0])
     } finally {
       clearTimeout(timeout)
       if (request === controller) {
@@ -125,7 +145,7 @@
 
 <svelte:window onkeydown={closePanelOnEscape} />
 
-<div class="map-screen" bind:this={mapScreen} data-node-id="44:542" class:expanded class:dragging style:--map-header="{headerHeight}px" style:--drag-offset="{dragging ? dragOffset : 0}px">
+<div class="map-screen" bind:this={mapScreen} data-node-id="44:542" class:expanded class:dragging style:--map-header="{headerHeight}px">
   <div class="map-tools" bind:this={mapTools} bind:offsetHeight={headerHeight}>
     <LiveHeader title="Dove andiamo oggi?" section="mappa" />
     <div class="map-search">
@@ -159,7 +179,7 @@
   </div>
 
   <div class="panel-viewport" bind:this={panelViewport}>
-    <section class="places-panel" aria-labelledby="map-results">
+    <section class="places-panel" bind:this={placesPanel} aria-labelledby="map-results">
       <h2 id="map-results">
         <button
           class="panel-toggle"
@@ -178,7 +198,8 @@
       <div id="map-places" class="places-content" inert={!expanded}>
         {#if searchStatus}
           <p class="empty" role="status">{searchStatus}</p>
-        {:else}
+        {/if}
+        {#if results.length}
           <ul class="places">
             {#each results as place (place.id)}
               <li>
@@ -283,7 +304,7 @@
     background: var(--app-panel);
     font-size: var(--font-size-2);
     pointer-events: auto;
-    translate: 0 clamp(0px, var(--sheet-offset) + var(--drag-offset), var(--sheet-size) - var(--sheet-handle-size));
+    translate: 0 clamp(0px, var(--sheet-offset) + var(--drag-offset, 0px), var(--sheet-size) - var(--sheet-handle-size));
     transition: translate var(--sheet-motion);
   }
 
