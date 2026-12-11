@@ -141,7 +141,6 @@
   .number {
     font-size: var(--font-size-1);
     font-weight: var(--font-weight-bold-css);
-    transition: font-size var(--article-motion);
   }
 
   .title {
