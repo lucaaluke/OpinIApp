@@ -280,11 +280,6 @@
     padding: var(--spacing-xs) var(--spacing-m) 0;
   }
 
-  .map-search :global(.search-field) {
-    box-sizing: border-box;
-    border: var(--border-width) solid var(--neutral-700);
-  }
-
   .map-placeholder {
     display: grid;
     place-items: center;
@@ -381,7 +376,7 @@
     gap: var(--spacing-xs);
     inline-size: 100%;
     padding: var(--spacing-s) var(--spacing-m);
-    border: var(--border-width) solid var(--app-border);
+    border: 0;
     border-radius: var(--spacing-xl);
     background: var(--app-card);
     color: inherit;

@@ -68,9 +68,9 @@
     box-sizing: border-box;
     min-block-size: 0;
     padding-block-end: 0;
-    border: var(--border-width) solid var(--app-border);
     border-radius: var(--font-size-8);
     background-color: var(--app-card);
+    font-weight: 300;
     --article-padding-extra: calc(var(--spacing-xxs) * 1.5);
     --article-motion: 340ms cubic-bezier(0.2, 0, 0, 1);
     transition: padding-block-end var(--article-motion);
@@ -84,7 +84,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     min-block-size: var(--touch-target-min);
-    padding-block: calc(var(--spacing-s) + var(--article-padding-extra));
+    padding-block: var(--spacing-s);
     padding-inline: var(--spacing-s) var(--spacing-m);
     border: 0;
     border-radius: inherit;
@@ -110,8 +110,6 @@
     box-sizing: border-box;
     inline-size: 80px;
     min-block-size: 41px;
-    border: var(--border-width) solid var(--neutral-700);
-    border-radius: var(--spacing-xl);
     font-size: var(--font-size-2);
     font-weight: var(--font-weight-bold-css);
     font-variant-numeric: tabular-nums;
@@ -139,20 +137,19 @@
   }
 
   .number {
-    font-size: var(--font-size-1);
-    font-weight: var(--font-weight-bold-css);
+    font-size: var(--font-size-2);
+    line-height: var(--font-size-1);
   }
 
   .title {
     font-size: var(--font-size-2);
-    font-weight: var(--font-weight-light-css);
   }
 
   .chevron {
     display: grid;
     grid-template: 100% / 100%;
     place-items: center;
-    inline-size: 10px;
+    inline-size: var(--icon-size-s);
     block-size: 18px;
   }
 
@@ -169,6 +166,7 @@
 
   .expanded .article-trigger {
     grid-template-columns: minmax(0, 1fr) max-content;
+    padding-block-start: calc(var(--spacing-s) + var(--article-padding-extra));
     padding-block-end: var(--article-padding-extra);
   }
 
@@ -177,11 +175,7 @@
   }
 
   .expanded .number {
-    font-size: var(--font-size-2);
-  }
-
-  .expanded .title {
-    font-weight: var(--font-weight-bold-css);
+    line-height: var(--line-height-base);
   }
 
   .expanded .chevron > :global(.live-icon) {
@@ -213,7 +207,6 @@
     gap: var(--spacing-xs);
     max-inline-size: 270px;
     font-size: var(--font-size-3);
-    font-weight: var(--font-weight-light-css);
     white-space: pre-line;
   }
 

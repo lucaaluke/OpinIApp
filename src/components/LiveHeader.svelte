@@ -1,13 +1,10 @@
 <script>
   import LiveIcon from './LiveIcon.svelte'
-  import moon from '../assets/live/moon.svg'
-  import sun from '../assets/icons/sun.svg'
   import settings from '../assets/icons/settings.svg'
   import back from '../assets/icons/opinions-back.svg'
-  import { getTheme } from '../lib/theme.js'
+  import history from '../assets/me/history.svg'
 
-  let { title = 'Discussione Live', section = 'aggiornamenti', backHref } = $props()
-  const theme = getTheme()
+  let { title = 'Discussione Live', section = 'aggiornamenti', backHref, backLabel = 'Torna a Me' } = $props()
 
   const nodeIds = {
     aggiornamenti: { header: '12:1659', title: '12:1658', icons: '44:667' },
@@ -25,7 +22,7 @@
   {/snippet}
   {#if backHref}
     <div class="header-title" data-node-id={ids.titleGroup}>
-      <a class="back-link" href={backHref} aria-label="Torna a Me" data-node-id={ids.back}>
+      <a class="back-link" href={backHref} aria-label={backLabel} data-node-id={ids.back}>
         <LiveIcon asset={back} width="18px" height="10px" />
       </a>
       {@render heading()}
@@ -34,15 +31,13 @@
     {@render heading()}
   {/if}
   <div class="header-icons" data-node-id={ids.icons}>
-    <button class="theme-toggle" type="button" aria-label="Tema scuro" aria-pressed={theme.dark} onclick={theme.toggle}>
-      {#if theme.dark}
-        <LiveIcon asset={sun} width="calc(var(--font-size-4) + var(--spacing-xxs) / 2)" />
-      {:else}
-        <LiveIcon asset={moon} width="var(--moon-width)" height="17.3331px" />
-      {/if}
-    </button>
+    {#if section !== 'cronologia'}
+      <a class="history-link" href="#cronologia" aria-label="Provvedimenti passati">
+        <LiveIcon asset={history} width="var(--header-icon-width)" height="auto" />
+      </a>
+    {/if}
     <a class="settings-link" href="#impostazioni" aria-label="Impostazioni">
-      <LiveIcon asset={settings} width="var(--settings-icon-width)" height="17.5px" />
+      <LiveIcon asset={settings} width="var(--header-icon-width)" height="17.5px" />
     </a>
   </div>
 </header>
@@ -87,7 +82,7 @@
   }
 
   .back-link:focus-visible,
-  .theme-toggle:focus-visible,
+  .history-link:focus-visible,
   .settings-link:focus-visible {
     outline: var(--border-width) solid var(--app-action);
     outline-offset: calc(-1 * var(--spacing-xxs));
@@ -96,11 +91,20 @@
   .header-icons {
     display: flex;
     flex: none;
-    align-items: center;
     gap: var(--spacing-s);
   }
 
-  .theme-toggle,
+  .history-link {
+    --header-icon-width: 17.3333px;
+    --header-hit-shift: calc(-1 * var(--spacing-xs));
+  }
+
+  .settings-link {
+    --header-icon-width: 17.4971px;
+    --header-hit-shift: var(--spacing-xs);
+  }
+
+  .history-link,
   .settings-link {
     position: relative;
     inset-inline-start: var(--header-hit-shift);
@@ -119,20 +123,12 @@
     cursor: pointer;
   }
 
-  .theme-toggle {
-    --moon-width: 17.3333px;
-    --header-icon-width: var(--moon-width);
-    --header-hit-shift: calc(-1 * var(--spacing-xs));
-  }
-
-  .settings-link {
-    --settings-icon-width: 17.4971px;
-    --header-icon-width: var(--settings-icon-width);
-    --header-hit-shift: var(--spacing-xs);
-  }
-
-  .header-icons :is(.theme-toggle, .settings-link) > :global(.live-icon) {
+  .header-icons :global(.live-icon) {
     position: relative;
     inset-inline-start: calc(-1 * var(--header-hit-shift));
+  }
+
+  .history-link > :global(.live-icon) {
+    aspect-ratio: 32.4914 / 31.2543;
   }
 </style>

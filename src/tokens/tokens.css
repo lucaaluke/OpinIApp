@@ -56,7 +56,8 @@
   --text-gradient-duration: 3s;
 
   /* OpinIA web typography and effects. */
-  --font-family-base: "Neue Haas Grotesk Display Pro", Helvetica, sans-serif;
+  --font-family-base: "Neue Haas Grotesk Text Pro", Helvetica, sans-serif;
+  --font-family-section-title: "Neue Haas Grotesk Display Pro", Helvetica, sans-serif;
   --font-weight-light-css: 400;
   --font-weight-medium-css: 450;
   --font-weight-bold-css: 700;
@@ -79,8 +80,14 @@
   --app-disabled: var(--neutral-600);
   --app-selection: var(--500);
   --app-gradient-start: var(--color2);
-  --app-nav-background: color-mix(in srgb, var(--100) 44%, transparent);
+  --app-nav-background: color-mix(in srgb, var(--200) 19%, transparent);
   --app-nav-border: color-mix(in srgb, var(--neutral-100) 65%, transparent);
+  --app-nav-selection-gradient: linear-gradient(
+    252.66deg,
+    color-mix(in srgb, var(--color3) 75%, transparent) 24.47%,
+    rgb(99 112 221 / 75%) 57.472%,
+    color-mix(in srgb, var(--600) 75%, transparent) 90.473%
+  );
 }
 
 :root[data-theme='dark'] {

@@ -61,6 +61,7 @@
   let route = $state.raw(readRoute())
   let glassMap = $state.raw(null)
   let settingsBackHref = $state('#aggiornamenti')
+  let historyBackHref = $state('#me')
   let Screen = $derived(screens[route.section])
 
   async function syncSection() {
@@ -69,6 +70,9 @@
     if (previous.section === next.section && previous.opinion === next.opinion) return
     if (next.section === 'impostazioni') {
       settingsBackHref = '#' + previous.section + (previous.opinion ? '/' + previous.opinion.slug : '')
+    }
+    if (next.section === 'cronologia' && previous.section !== 'impostazioni') {
+      historyBackHref = '#' + previous.section + (previous.opinion ? '/' + previous.opinion.slug : '')
     }
     route = next
     await tick()
@@ -97,6 +101,8 @@
         <MeScreen opinion={route.opinion} />
       {:else if route.section === 'impostazioni'}
         <SettingsScreen backHref={settingsBackHref} />
+      {:else if route.section === 'cronologia'}
+        <HistoryScreen backHref={historyBackHref} />
       {:else if route.section === 'mappa'}
         <MapScreen onGlassMapChange={map => (glassMap = map)} />
       {:else}

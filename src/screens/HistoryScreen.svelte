@@ -4,6 +4,8 @@
   import SearchField from '../components/SearchField.svelte'
   import chevron from '../assets/live/chevron.svg'
 
+  let { backHref = '#me' } = $props()
+
   const description = "Lorem ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley,"
   const emphasis = 'the librarian at St Bride Printing Library in London, took a 1914.'
 
@@ -46,7 +48,7 @@
 </script>
 
 <div class="history-screen" data-node-id="44:1181">
-  <LiveHeader title="Provvedimenti passati" section="cronologia" backHref="#me" />
+  <LiveHeader title="Provvedimenti passati" section="cronologia" {backHref} backLabel="Torna indietro" />
 
   <div class="history-content">
     <SearchField

@@ -7,6 +7,14 @@ body {
   line-height: var(--line-height-base);
 }
 
+:where(h1, h2) {
+  font-family: var(--font-family-section-title);
+}
+
+:where(button, input, select, textarea) {
+  font-family: inherit;
+}
+
 .gradient-text {
   inline-size: fit-content;
   max-inline-size: 100%;

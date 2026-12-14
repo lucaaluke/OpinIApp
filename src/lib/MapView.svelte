@@ -322,7 +322,6 @@
     gap: var(--spacing-s);
     box-sizing: border-box;
     padding: var(--spacing-s) var(--spacing-m);
-    border: var(--border-width) solid var(--app-border);
     border-radius: var(--spacing-xl);
     background-color: var(--app-card);
     box-shadow: var(--shadow-live-panel);
@@ -345,6 +344,7 @@
   h2 {
     margin: 0;
     color: var(--app-text);
+    font-family: var(--font-family-base);
     font-size: var(--font-size-3);
     font-weight: var(--font-weight-bold-css);
     overflow-wrap: anywhere;

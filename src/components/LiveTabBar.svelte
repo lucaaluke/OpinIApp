@@ -27,7 +27,7 @@
 <nav class="navbar-dock" data-node-id={navIds[frameIndex]} aria-label="Sezioni dell’app">
   <div class="navbar-glass" bind:this={bar}>
     <canvas class="glass-refraction" bind:this={canvas} aria-hidden="true" hidden></canvas>
-    <ul class="navbar" class:no-selection={selectedIndex < 0} data-node-id={barIds[frameIndex]} style:--selected-index={selectedIndex < 0 ? 1 : selectedIndex}>
+    <ul class="navbar" class:no-selection={selectedIndex < 0} class:middle-selection={selectedIndex === 1} class:end-selection={selectedIndex === 2} data-node-id={barIds[frameIndex]}>
       {#each tabs as tab (tab.label)}
         <li data-node-id={tab.ids[frameIndex]}>
           <a class="tab" class:current={active === tab.key} href={'#' + tab.key} aria-current={active === tab.key ? 'page' : undefined}>
@@ -56,6 +56,7 @@
 
   .navbar-glass {
     position: relative;
+    container-type: inline-size;
     border-radius: var(--radius-pill);
     background-color: var(--200);
     box-shadow: 0 var(--spacing-xxs) var(--spacing-s) color-mix(in srgb, var(--neutral-b) 16%, transparent);
@@ -95,27 +96,46 @@
   .navbar {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, var(--updates-tab-width)) repeat(2, var(--short-tab-width));
     align-items: center;
+    justify-content: space-between;
     box-sizing: border-box;
     min-block-size: var(--navbar-height);
     margin: 0;
-    padding: var(--spacing-xxs) var(--spacing-xs);
+    padding: var(--spacing-xxs) calc(var(--tab-inset) - var(--border-width));
     border: var(--border-width) solid var(--app-nav-border);
     border-radius: var(--radius-pill);
     list-style: none;
+    --updates-tab-width: 85px;
+    --short-tab-width: var(--spacing-xxl);
+    --tab-inset: clamp(var(--spacing-xs), 8cqw, var(--spacing-m));
+    --selection-inset: 6px;
+    --selection-width: 128px;
+    --selection-start: var(--selection-inset);
     --selection-motion: 300ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   .navbar::before {
     content: "";
-    grid-area: 1 / 1;
-    align-self: stretch;
+    position: absolute;
+    inset-block: var(--spacing-xxs);
+    inset-inline-start: calc(-1 * var(--border-width));
+    inline-size: var(--selection-width);
     border-radius: var(--radius-pill);
-    background: var(--700);
-    translate: calc(var(--selected-index) * 100%) 0;
+    background: var(--app-nav-selection-gradient);
+    translate: var(--selection-start) 0;
     transition: translate var(--selection-motion), opacity var(--selection-motion);
     pointer-events: none;
+  }
+
+  .middle-selection,
+  .no-selection {
+    --selection-start: calc((100cqw + var(--updates-tab-width) - var(--short-tab-width) - var(--selection-width)) / 2);
+  }
+
+  .end-selection {
+    --selection-width: calc(2 * (var(--tab-inset) - var(--selection-inset)) + var(--short-tab-width));
+    --selection-start: calc(100cqw - var(--selection-inset) - var(--selection-width));
   }
 
   .no-selection::before {
@@ -146,13 +166,14 @@
     justify-content: center;
     box-sizing: border-box;
     gap: var(--spacing-xxs);
-    min-block-size: 70px;
+    min-block-size: calc(var(--navbar-height) - 2 * (var(--spacing-xxs) + var(--border-width)));
     color: var(--600);
     font-size: var(--font-size-1);
     font-weight: var(--font-weight-light-css);
+    line-height: calc(var(--font-size-3) + var(--spacing-xxs));
     text-align: center;
     text-decoration: none;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
     transition: color var(--selection-motion);
   }
 
