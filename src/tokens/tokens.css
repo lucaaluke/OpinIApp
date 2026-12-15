@@ -100,9 +100,9 @@
   --app-nav-background: color-mix(in srgb, var(--neutral-100) 62%, transparent);
   --app-nav-border: color-mix(in srgb, var(--neutral-100) 65%, transparent);
   --app-nav-selection-gradient: linear-gradient(
-    252.66deg,
-    color-mix(in srgb, var(--color4) 68%, var(--neutral-100)),
-    color-mix(in srgb, var(--200) 80%, var(--neutral-100))
+    70deg,
+    var(--600) 24%,
+    #7954d6 78%
   );
 }
 

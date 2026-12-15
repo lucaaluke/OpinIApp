@@ -187,6 +187,7 @@
   }
 
   .current {
+    color: #fff;
     font-weight: var(--font-weight-bold-css);
   }
 
