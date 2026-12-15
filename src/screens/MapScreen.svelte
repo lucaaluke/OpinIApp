@@ -336,7 +336,6 @@
 
   h2 {
     font-size: var(--font-size-3);
-    font-weight: var(--font-weight-bold-css);
   }
 
   .panel-toggle {
@@ -391,7 +390,6 @@
     border-radius: var(--radius-pill);
     color: inherit;
     font: inherit;
-    font-weight: var(--font-weight-light-css);
     text-align: start;
     overflow-wrap: anywhere;
     cursor: pointer;

@@ -80,7 +80,6 @@
     margin: 0;
     color: inherit;
     font-size: var(--font-size-2);
-    font-weight: var(--font-weight-bold-css);
   }
 
   .articles-list {

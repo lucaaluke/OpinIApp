@@ -13,7 +13,7 @@
     if (map && bar && canvas) return attachNavbarGlass(bar, canvas, map)
   })
   const tabs = [
-    { key: 'aggiornamenti', label: 'Aggiornamenti', icon: updates, width: '20.9669px', height: '23.3333px', ids: ['21:2110', '41:214', '44:602', '44:1136', '44:1225'] },
+    { key: 'aggiornamenti', label: 'Live', icon: updates, width: '20.9669px', height: '23.3333px', ids: ['21:2110', '41:214', '44:602', '44:1136', '44:1225'] },
     { key: 'me', label: 'Me', icon: user, width: '21.6049px', height: '24.1539px', ids: ['21:2119', '41:223', '44:611', '44:1145', '44:1234'] },
     { key: 'mappa', label: 'Mappa', icon: mapPin, width: '18.5926px', height: '23.3373px', ids: ['21:2127', '41:231', '44:619', '44:1153', '44:1242'] },
   ]
@@ -167,7 +167,6 @@
     min-block-size: calc(var(--navbar-height) - 2 * (var(--spacing-xxs) + var(--border-width)));
     color: var(--500);
     font-size: min(var(--font-size-1), 4.3cqw);
-    font-weight: var(--font-weight-light-css);
     line-height: calc(var(--font-size-3) + var(--spacing-xxs));
     text-align: center;
     text-decoration: none;

@@ -10,7 +10,6 @@ export const days = [
     date: 28,
     letter: 'S',
     name: 'Sabato',
-    interventionTitle: 'Intervento di sabato',
     text: 'Con un contratto a termine è difficile trovare un proprietario disposto ad affittare.',
   },
   { date: 29, letter: 'D', name: 'Domenica', isSunday: true, emptyMessage: 'Nessun provvedimento previsto' },
@@ -18,7 +17,6 @@ export const days = [
   const upcoming = day.date > today
   return {
     ...day,
-    upcoming,
     opinion: !upcoming && text ? {
       slug: `intervento-${day.date}`,
       dayOfMonth: day.date,

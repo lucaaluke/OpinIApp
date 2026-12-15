@@ -22,7 +22,6 @@
     min-block-size: 104.5px;
     min-inline-size: 0;
     font-size: var(--font-size-1);
-    font-weight: var(--font-weight-medium-css);
     text-align: center;
   }
 

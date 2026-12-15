@@ -39,6 +39,9 @@
   h2 {
     margin: 0 var(--spacing-m);
     padding-inline-start: var(--spacing-xs);
+    color: inherit;
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-roman-css);
   }
 
   ol {
@@ -83,7 +86,6 @@
     padding-block: var(--spacing-xs);
     border-radius: var(--spacing-xl);
     font-size: var(--font-size-2);
-    font-weight: var(--font-weight-medium-css);
   }
 
   .weekday {
@@ -91,8 +93,8 @@
     line-height: calc(var(--font-size-5) * var(--line-height-base));
   }
 
-  .sunday {
-    color: var(--app-action);
+  .sunday:not(.selected) time {
+    color: var(--app-accent);
   }
 
   .selected time {

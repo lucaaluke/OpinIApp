@@ -65,7 +65,6 @@
     appearance: none;
     font: inherit;
     font-size: var(--font-size-2);
-    font-weight: var(--font-weight-light-css);
   }
 
   input::placeholder {

@@ -30,13 +30,13 @@
     onclick={onToggle}
   >
     <span class="change" role="img" aria-label={`${trend}: ${percentage}`}>
-      <span class="trend-icon" class:down={change < 0} aria-hidden="true">
-        {#if change === 0}
-          <span class="unchanged">=</span>
-        {:else}
-          <LiveIcon asset={up} width="18px" />
-        {/if}
-      </span>
+      {#if change === 0}
+        <span class="unchanged" aria-hidden="true">=</span>
+      {:else}
+        <span class="trend-icon" class:down={change < 0} aria-hidden="true">
+          <LiveIcon asset={up} width="calc(18px * var(--trend-scale))" />
+        </span>
+      {/if}
       <span aria-hidden="true">{percentage}</span>
     </span>
     <span class="article-label">
@@ -68,7 +68,7 @@
     box-sizing: border-box;
     min-block-size: 0;
     padding-block-end: 0;
-    font-weight: var(--font-weight-light-css);
+    font-size: var(--font-size-2);
     --article-motion: 340ms cubic-bezier(0.2, 0, 0, 1);
     transition: padding-block-end var(--article-motion);
   }
@@ -81,8 +81,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     min-block-size: var(--touch-target-min);
-    padding-block: var(--spacing-xl);
-    padding-inline: var(--spacing-s) var(--spacing-m);
+    padding: var(--spacing-l) var(--spacing-m);
     border: 0;
     border-radius: inherit;
     background: transparent;
@@ -99,30 +98,30 @@
     outline-offset: calc(-1 * var(--spacing-xxs));
   }
 
-  .change {
+  .change,
+  .article-label {
     display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    justify-content: space-between;
+  }
+
+  .change {
+    --trend-scale: 1.4;
     align-items: center;
-    justify-content: center;
-    gap: var(--spacing-xs);
-    box-sizing: border-box;
-    inline-size: 80px;
-    min-block-size: 41px;
-    font-size: var(--font-size-2);
+    gap: var(--spacing-xxs);
+    min-inline-size: 2.75em;
     font-weight: var(--font-weight-bold-css);
     font-variant-numeric: tabular-nums;
   }
 
   .article-label {
-    display: flex;
-    flex-direction: column;
     gap: var(--spacing-xs);
     overflow-wrap: anywhere;
   }
 
   .trend-icon {
-    display: grid;
-    place-items: center;
-    inline-size: 18px;
+    margin-block-start: calc((1lh - 1cap) / 2);
   }
 
   .trend-icon.down {
@@ -130,21 +129,16 @@
   }
 
   .unchanged {
-    font-weight: var(--font-weight-bold-css);
+    scale: var(--trend-scale);
   }
 
   .number {
-    font-size: var(--font-size-2);
     font-weight: var(--font-weight-bold-css);
-    line-height: var(--font-size-1);
-  }
-
-  .title {
-    font-size: var(--font-size-2);
   }
 
   .chevron {
     display: grid;
+    color: var(--neutral-700);
     grid-template: 100% / 100%;
     place-items: center;
     inline-size: var(--icon-size-s);
@@ -164,7 +158,6 @@
 
   .expanded .article-trigger {
     grid-template-columns: minmax(0, 1fr) max-content;
-    padding-inline: var(--spacing-m);
     padding-block-end: var(--spacing-xs);
   }
 
@@ -172,12 +165,8 @@
     display: none;
   }
 
-  .expanded .number {
-    line-height: var(--line-height-base);
-  }
-
-  .expanded .title {
-    font-weight: var(--font-weight-bold-css);
+  .expanded .article-label {
+    gap: var(--spacing-xxs);
   }
 
   .expanded .chevron > :global(.live-icon) {
@@ -207,7 +196,6 @@
   .article-text {
     display: grid;
     gap: var(--spacing-xs);
-    font-size: var(--font-size-3);
     white-space: pre-line;
   }
 
@@ -217,8 +205,6 @@
 
   .opinion-count {
     margin-block-start: var(--spacing-m);
-    font-size: var(--font-size-1);
-    font-weight: var(--font-weight-medium-css);
   }
 
   .article-row:not(.expanded) .opinion-count {
@@ -233,14 +219,9 @@
   }
 
   @container live-panel (max-width: 17rem) {
-    .article-trigger {
+    .article-trigger:not([aria-expanded='true']) {
       gap: var(--spacing-xs);
-      padding-inline: var(--spacing-xs) var(--spacing-s);
-    }
-
-    .change {
-      inline-size: auto;
-      padding-inline: var(--spacing-xs);
+      padding-inline: var(--spacing-s);
     }
   }
 </style>

@@ -9,7 +9,6 @@
   p {
     margin: 0;
     font-size: var(--font-size-2);
-    font-weight: var(--font-weight-light-css);
   }
 
   .opinion-text {

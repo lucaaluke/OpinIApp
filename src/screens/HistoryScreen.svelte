@@ -112,7 +112,6 @@
   .record {
     padding: var(--spacing-xl) var(--spacing-m);
     font-size: var(--font-size-2);
-    font-weight: var(--font-weight-light-css);
   }
 
   .record-header {

@@ -30,40 +30,34 @@
           <img class="opinions-art" src={filamenti} alt="" width="2000" height="1420" data-node-id="41:247" />
           <div class="opinions-summary" data-node-id="44:256">
             <h2>Opinioni rilasciate:</h2>
-            <p class="gradient-text">3228</p>
+            <p>3228</p>
           </div>
         </a>
       </div>
 
       <ProfileWeek {days} {today} bind:selectedDate />
 
-      <div class="intervention-container" data-node-id="44:343">
+      <section
+        class="intervention-container"
+        id="profile-intervention"
+        aria-label={`Intervento di ${selectedDate === today ? 'oggi' : selectedDay.name.toLowerCase()}`}
+        aria-live="polite"
+        aria-atomic="true"
+        data-node-id="44:343"
+      >
         <svelte:element
-          this={selectedOpinion ? 'a' : 'section'}
-          id="profile-intervention"
+          this={selectedOpinion ? 'a' : 'div'}
           class="intervention bubble"
           href={selectedOpinion ? '#me/' + selectedOpinion.slug : undefined}
           data-opinion-link={selectedOpinion?.slug}
           data-node-id="44:342"
-          aria-labelledby="intervention-heading"
         >
-          <div class="intervention-copy" aria-live="polite" aria-atomic="true">
-            <h2 id="intervention-heading" data-node-id="44:341">
-              {#if selectedDay.interventionTitle}
-                {selectedDay.interventionTitle}
-              {:else if selectedDay.upcoming}
-                {selectedDay.name}
-              {:else}
-                Intervento di {selectedDate === today ? 'oggi' : selectedDay.name.toLowerCase()}:
-              {/if}
-            </h2>
-            <p data-node-id="44:344">{selectedOpinion ? `“${selectedOpinion.text}”` : selectedDay.emptyMessage ?? 'Ancora nessuna opinione'}</p>
-          </div>
+          <p data-node-id="44:344">{selectedOpinion ? `“${selectedOpinion.text}”` : selectedDay.emptyMessage ?? 'Ancora nessuna opinione'}</p>
         </svelte:element>
-      </div>
+      </section>
 
       <ul class="stats" class:paired={Boolean(selectedOpinion)} data-node-id="44:368" aria-label="Statistiche personali">
-        <ProfileStat value="35.57" label="minuti registrati" nodeId="44:358" />
+        <ProfileStat value="35.57" label="Minuti registrati" nodeId="44:358" />
         {#if selectedOpinion}
           <ProfileStat value="2gg" label="Al provvedimento" nodeId="44:365" />
         {/if}
@@ -88,20 +82,15 @@
     padding: 0 var(--spacing-m) var(--spacing-m);
   }
 
-  .opinions,
-  .intervention {
-    box-sizing: border-box;
-    padding-block: var(--spacing-xl);
-  }
-
   .opinions {
     position: relative;
     display: grid;
+    box-sizing: border-box;
     grid-template-columns: minmax(0, 174fr) minmax(0, 123fr);
     gap: var(--spacing-xs);
     align-items: center;
     min-block-size: 163px;
-    padding-inline: var(--spacing-m);
+    padding: var(--spacing-xl) var(--spacing-m);
     overflow: clip;
     color: inherit;
     text-decoration: none;
@@ -137,14 +126,13 @@
   .opinions-summary {
     position: relative;
     display: grid;
-    gap: var(--spacing-s);
+    gap: var(--spacing-xxs);
     grid-column: 2;
     text-align: center;
   }
 
   .me-layout :global(h2) {
     font-size: var(--font-size-2);
-    font-weight: var(--font-weight-medium-css);
   }
 
   h2,
@@ -152,11 +140,16 @@
     margin: 0;
   }
 
+  .opinions-summary h2,
   .opinions-summary p {
-    --text-gradient: var(--text-gradient-large);
-    margin-inline: auto;
+    font-family: var(--font-family-base);
+    font-weight: var(--font-weight-roman-css);
+  }
+
+  .opinions-summary p {
+    color: var(--app-accent);
     font-size: var(--font-size-7);
-    font-weight: var(--font-weight-medium-css);
+    line-height: 1;
   }
 
   .intervention-container {
@@ -165,21 +158,14 @@
 
   .intervention {
     display: block;
-    min-block-size: 113px;
-    padding-inline: var(--spacing-l);
+    padding: var(--spacing-m) var(--spacing-l);
     color: inherit;
     text-decoration: none;
-  }
-
-  .intervention-copy {
-    display: grid;
-    gap: var(--spacing-xs);
   }
 
   .intervention p {
     font-size: var(--font-size-4);
     font-style: italic;
-    font-weight: var(--font-weight-light-css);
   }
 
   .stats {

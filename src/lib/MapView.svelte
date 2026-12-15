@@ -342,9 +342,7 @@
 
   h2 {
     margin: 0;
-    font-family: var(--font-family-base);
     font-size: var(--font-size-3);
-    font-weight: var(--font-weight-bold-css);
     overflow-wrap: anywhere;
   }
 
@@ -360,7 +358,6 @@
     background: var(--app-card);
     color: var(--app-link);
     font: inherit;
-    font-weight: var(--font-weight-medium-css);
     cursor: pointer;
   }
 

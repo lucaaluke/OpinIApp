@@ -1,20 +1,5 @@
 @import './tokens/tokens.css';
 
-/* Use the named cuts directly. Grotesk Text starts at 55 Roman, so the
-   light styles use the matching 45/46 cuts from the Display family. */
-@font-face {
-  font-family: 'OpinIA Text';
-  src: local('NHaasGroteskDSPro-45Lt');
-  font-weight: 300;
-}
-
-@font-face {
-  font-family: 'OpinIA Text';
-  src: local('NHaasGroteskDSPro-46LtIt');
-  font-weight: 300;
-  font-style: italic;
-}
-
 @font-face {
   font-family: 'OpinIA Text';
   src: local('NHaasGroteskTXPro-55Rg');
@@ -23,26 +8,21 @@
 
 @font-face {
   font-family: 'OpinIA Text';
-  src: local('NHaasGroteskTXPro-65Md');
-  font-weight: 500;
-}
-
-@font-face {
-  font-family: 'OpinIA Display';
-  src: local('NHaasGroteskDSPro-45Lt');
-  font-weight: 300;
-}
-
-@font-face {
-  font-family: 'OpinIA Display';
-  src: local('NHaasGroteskDSPro-55Rg');
+  src: local('NHaasGroteskTXPro-56It');
   font-weight: 400;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'OpinIA Text';
+  src: local('NHaasGroteskTXPro-75Bd');
+  font-weight: 700;
 }
 
 @font-face {
   font-family: 'OpinIA Display';
-  src: local('NHaasGroteskDSPro-65Md');
-  font-weight: 500;
+  src: local('NHaasGroteskDSPro-75Bd');
+  font-weight: 700;
 }
 
 body {
@@ -50,12 +30,14 @@ body {
   color: var(--app-text);
   background-color: var(--app-background);
   font-family: var(--font-family-base);
+  font-weight: var(--font-weight-roman-css);
   line-height: var(--line-height-base);
 }
 
 :where(h1, h2) {
   color: var(--app-accent);
   font-family: var(--font-family-section-title);
+  font-weight: var(--font-weight-bold-css);
 }
 
 :where(button, input, select, textarea) {

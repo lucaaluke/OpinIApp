@@ -19,9 +19,8 @@
   --font-size-8: 40px;
   --font-size-9: 48px;
   --font-size-10: 56px;
-  --font-weight-light: "45 Light";
-  --font-weight-medium: "55 Roman";
-  --font-weight-bold: "65 Medium";
+  --font-weight-roman: "55 Roman";
+  --font-weight-bold: "75 Bold";
   --spacing-xxs: 4px;
   --spacing-xs: 8px;
   --spacing-s: 16px;
@@ -58,9 +57,8 @@
   /* OpinIA web typography and effects. */
   --font-family-base: "OpinIA Text", "Neue Haas Grotesk Text Pro", "Helvetica Neue", Helvetica, sans-serif;
   --font-family-section-title: "OpinIA Display", "Neue Haas Grotesk Display Pro", "Helvetica Neue", Helvetica, sans-serif;
-  --font-weight-light-css: 300;
-  --font-weight-medium-css: 400;
-  --font-weight-bold-css: 500;
+  --font-weight-roman-css: 400;
+  --font-weight-bold-css: 700;
   --line-height-base: 1.2;
   --border-width: 1px;
   --touch-target-min: 44px;
@@ -70,9 +68,10 @@
     inset 0 var(--border-width) 0 color-mix(in srgb, var(--neutral-100) 55%, transparent);
 
   --light-gradient:
-    radial-gradient(ellipse 100% 55% at 100% 0%, color-mix(in srgb, var(--500) 16%, transparent), transparent),
-    radial-gradient(ellipse 105% 60% at 0% 90%, color-mix(in srgb, var(--color3) 22%, transparent), transparent),
-    linear-gradient(160deg, var(--neutral-100), color-mix(in srgb, var(--color4) 14%, var(--neutral-100)));
+    radial-gradient(ellipse 115% 68% at 100% 0%, color-mix(in srgb, var(--500) 29%, transparent), transparent),
+    radial-gradient(ellipse 110% 68% at 0% 90%, color-mix(in srgb, var(--color3) 42%, transparent), transparent),
+    radial-gradient(ellipse 75% 45% at 100% 65%, color-mix(in srgb, var(--color5) 35%, transparent), transparent),
+    linear-gradient(160deg, var(--neutral-100), color-mix(in srgb, var(--color4) 30%, var(--neutral-100)));
   --app-background: var(--neutral-100);
   --app-background-image: var(--light-gradient);
   --app-card: linear-gradient(
@@ -111,8 +110,9 @@
   color-scheme: dark;
   --app-background: var(--neutral-b);
   --app-background-image:
-    radial-gradient(ellipse 100% 55% at 100% 0%, color-mix(in srgb, var(--500) 12%, transparent), transparent),
-    radial-gradient(ellipse 105% 60% at 0% 90%, color-mix(in srgb, var(--color3) 12%, var(--neutral-b)), var(--neutral-b));
+    radial-gradient(ellipse 115% 68% at 100% 0%, color-mix(in srgb, var(--500) 24%, transparent), transparent),
+    radial-gradient(ellipse 75% 45% at 100% 65%, color-mix(in srgb, var(--color5) 6%, transparent), transparent),
+    radial-gradient(ellipse 110% 68% at 0% 90%, color-mix(in srgb, var(--color3) 28%, var(--neutral-b)), var(--neutral-b));
   --app-card: linear-gradient(120deg, var(--dark-surface), color-mix(in srgb, var(--color3) 8%, var(--dark-surface)));
   --shadow-card: 0 var(--spacing-xxs) var(--spacing-s) color-mix(in srgb, var(--neutral-b) 40%, transparent);
   --app-text: var(--neutral-100);
