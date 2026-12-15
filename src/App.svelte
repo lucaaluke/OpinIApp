@@ -126,10 +126,21 @@
   }
 
   .app-screen {
+    isolation: isolate;
     box-sizing: border-box;
     min-block-size: 100dvh;
     padding-block-end: calc(var(--navbar-height) + var(--navbar-bottom) + var(--spacing-m));
     background: var(--app-background);
+  }
+
+  /* Keep the gradient sized to the viewport even on long, scrolling pages. */
+  .app-screen::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--app-background-image);
   }
 
   .full-viewport {

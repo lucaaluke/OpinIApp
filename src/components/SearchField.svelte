@@ -18,7 +18,7 @@
 </script>
 
 <div class="search-container" data-node-id={nodeIds.container}>
-  <form class="search-field" class:has-value={value.length > 0} role="search" onsubmit={submit} data-node-id={nodeIds.field}>
+  <form class="search-field bubble" class:has-value={value.length > 0} role="search" onsubmit={submit} data-node-id={nodeIds.field}>
     <input type="search" enterkeyhint="search" aria-label={label} {placeholder} bind:this={input} bind:value data-node-id={nodeIds.input} />
     {#if value.length > 0}
       <button type="button" class="search-action clear-icon" aria-label="Cancella ricerca" onclick={clearSearch}>
@@ -45,8 +45,6 @@
     align-items: center;
     block-size: 38px;
     border-radius: var(--radius-pill);
-    background-color: var(--app-panel);
-    box-shadow: var(--shadow-live-panel);
   }
 
   .search-field:focus-within {

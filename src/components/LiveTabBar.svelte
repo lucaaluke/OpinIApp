@@ -96,21 +96,18 @@
   .navbar {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, var(--updates-tab-width)) repeat(2, var(--short-tab-width));
+    grid-template-columns: var(--selection-width) 1fr var(--selection-width);
     align-items: center;
-    justify-content: space-between;
     box-sizing: border-box;
     min-block-size: var(--navbar-height);
     margin: 0;
-    padding: var(--spacing-xxs) calc(var(--tab-inset) - var(--border-width));
+    padding: var(--spacing-xxs) calc(var(--selection-inset) - var(--border-width));
     border: var(--border-width) solid var(--app-nav-border);
     border-radius: var(--radius-pill);
     list-style: none;
-    --updates-tab-width: 85px;
-    --short-tab-width: var(--spacing-xxl);
-    --tab-inset: clamp(var(--spacing-xs), 8cqw, var(--spacing-m));
     --selection-inset: 6px;
-    --selection-width: 128px;
+    --selection-width: min(128px, 50cqw - var(--touch-target-min));
+    --middle-offset: var(--spacing-xs);
     --selection-start: var(--selection-inset);
     --selection-motion: 300ms cubic-bezier(0.2, 0, 0, 1);
   }
@@ -123,6 +120,7 @@
     inline-size: var(--selection-width);
     border-radius: var(--radius-pill);
     background: var(--app-nav-selection-gradient);
+    box-shadow: var(--shadow-live-panel);
     translate: var(--selection-start) 0;
     transition: translate var(--selection-motion), opacity var(--selection-motion);
     pointer-events: none;
@@ -130,11 +128,10 @@
 
   .middle-selection,
   .no-selection {
-    --selection-start: calc((100cqw + var(--updates-tab-width) - var(--short-tab-width) - var(--selection-width)) / 2);
+    --selection-start: calc((100cqw - var(--selection-width)) / 2 + var(--middle-offset));
   }
 
   .end-selection {
-    --selection-width: calc(2 * (var(--tab-inset) - var(--selection-inset)) + var(--short-tab-width));
     --selection-start: calc(100cqw - var(--selection-inset) - var(--selection-width));
   }
 
@@ -153,6 +150,7 @@
 
   li:nth-child(2) {
     grid-column: 2;
+    margin-inline-start: calc(2 * var(--middle-offset));
   }
 
   li:nth-child(3) {
@@ -167,8 +165,8 @@
     box-sizing: border-box;
     gap: var(--spacing-xxs);
     min-block-size: calc(var(--navbar-height) - 2 * (var(--spacing-xxs) + var(--border-width)));
-    color: var(--600);
-    font-size: var(--font-size-1);
+    color: var(--500);
+    font-size: min(var(--font-size-1), 4.3cqw);
     font-weight: var(--font-weight-light-css);
     line-height: calc(var(--font-size-3) + var(--spacing-xxs));
     text-align: center;
@@ -179,6 +177,7 @@
 
   .tab-icon {
     display: grid;
+    color: var(--600);
     place-items: center;
     inline-size: var(--icon-size-m);
     block-size: var(--icon-size-m);
@@ -186,12 +185,13 @@
 
   .tab:focus-visible {
     border-radius: var(--radius-pill);
-    outline: var(--border-width) solid var(--700);
+    outline: var(--border-width) solid var(--500);
     outline-offset: calc(-1 * var(--spacing-xxs));
   }
 
   .current {
-    color: var(--neutral-100);
+    color: var(--600);
+    font-weight: var(--font-weight-bold-css);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -14,6 +14,7 @@ const fragmentSource = `
 precision highp float;
 
 uniform sampler2D u_texture;
+uniform vec3 u_glassTint;
 uniform vec2 u_size;
 uniform vec4 u_map;
 uniform float u_mapRadius;
@@ -50,7 +51,7 @@ void main() {
 
   float band = (inside - 1.7) / 1.15;
   float gleam = exp(-band * band) * pow(max(0.0, -outward.y), 2.0);
-  vec3 glass = mix(sampleColor.rgb, vec3(0.91, 0.95, 1.0), 0.04 + gleam * 0.55);
+  vec3 glass = mix(sampleColor.rgb, u_glassTint, 0.04 + gleam * 0.55);
   gl_FragColor = vec4(glass, sampleColor.a * mask);
 }
 `
@@ -99,6 +100,9 @@ function createRenderer(canvas) {
     return null
   }
   gl.useProgram(program)
+  const tint = getComputedStyle(canvas).getPropertyValue('--neutral-100').trim()
+  const channels = tint.match(/[\da-f]{2}/gi).map(channel => parseInt(channel, 16) / 255)
+  gl.uniform3fv(gl.getUniformLocation(program, 'u_glassTint'), channels)
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
   const position = gl.getAttribLocation(program, 'a_position')

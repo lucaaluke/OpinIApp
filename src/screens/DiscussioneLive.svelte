@@ -21,9 +21,9 @@
 
 <script>
   import LiveHeader from '../components/LiveHeader.svelte'
+  import DiscussionChart from '../components/DiscussionChart.svelte'
   import DiscussionArticle from '../components/DiscussionArticle.svelte'
   import LiveIcon from '../components/LiveIcon.svelte'
-  import graph from '../assets/live/discussione-live.png'
   import search from '../assets/live/search.svg'
   let openArticleId = $state(null)
 </script>
@@ -32,34 +32,23 @@
   <div class="live-layout">
     <LiveHeader />
 
-    <figure class="live-chart" data-node-id="30:2271">
-      <img
-        src={graph}
-        width="322"
-        height="319"
-        alt="Grafico circolare della discussione sugli articoli della Costituzione"
-        data-node-id="30:2272"
-      />
-    </figure>
+    <DiscussionChart />
 
-    <div class="articles-container" data-node-id="33:2963">
-      <section class="articles-panel" data-node-id="33:2964" aria-labelledby="discussion-articles">
-        <div class="articles-heading" data-node-id="33:2966">
-          <h2 id="discussion-articles" data-node-id="33:2967">Articoli più discussi</h2>
-          <LiveIcon asset={search} width="16.113px" />
-        </div>
-        <ul class="articles-list">
-          {#each articles as article (article.number)}
-            <DiscussionArticle
-              {...article}
-              expanded={openArticleId === article.number}
-              onToggle={() => (openArticleId = openArticleId === article.number ? null : article.number)}
-            />
-          {/each}
-        </ul>
-      </section>
-    </div>
-
+    <section class="articles-container" data-node-id="33:2963" aria-labelledby="discussion-articles">
+      <div class="articles-heading" data-node-id="33:2966">
+        <h2 id="discussion-articles" data-node-id="33:2967">Articoli più discussi</h2>
+        <LiveIcon asset={search} width="16.113px" />
+      </div>
+      <ul class="articles-list">
+        {#each articles as article (article.number)}
+          <DiscussionArticle
+            {...article}
+            expanded={openArticleId === article.number}
+            onToggle={() => (openArticleId = openArticleId === article.number ? null : article.number)}
+          />
+        {/each}
+      </ul>
+    </section>
   </div>
 </div>
 
@@ -73,30 +62,10 @@
     margin-inline: auto;
   }
 
-  .live-chart {
-    display: grid;
-    place-items: center;
-    margin: 0;
-    padding: calc(var(--spacing-xxs) / 2) var(--spacing-m);
-  }
-
-  .live-chart img {
-    display: block;
-    max-inline-size: 100%;
-    block-size: auto;
-    filter: drop-shadow(var(--shadow-live-chart));
-  }
-
   .articles-container {
-    padding: var(--spacing-m);
-  }
-
-  .articles-panel {
     container: live-panel / inline-size;
-    padding: var(--spacing-m);
-    border-radius: var(--spacing-xl);
-    background-color: var(--app-panel);
-    box-shadow: var(--shadow-live-panel);
+    padding-block: var(--spacing-xl) var(--spacing-m);
+    padding-inline: var(--spacing-m);
   }
 
   .articles-heading {
@@ -109,6 +78,7 @@
 
   h2 {
     margin: 0;
+    color: inherit;
     font-size: var(--font-size-2);
     font-weight: var(--font-weight-bold-css);
   }

@@ -6,10 +6,10 @@
   <h2 id="profile-month" data-node-id="44:1259">Novembre 2026</h2>
   <ol data-node-id="44:1261">
     {#each days as day (day.date)}
-      {@const hasGradient = day.gradient && day.date !== selectedDate}
       <li>
         <button
           type="button"
+          class:sunday={day.isSunday}
           class:selected={day.date === selectedDate}
           class:today={day.date === today}
           aria-label={`${day.name} ${day.date} novembre 2026`}
@@ -19,8 +19,8 @@
           onclick={() => selectedDate = day.date}
         >
           <time datetime={'2026-11-' + day.date}>
-            <span class="weekday" class:gradient-text={hasGradient}>{day.letter}</span>
-            <span class:gradient-text={hasGradient}>{day.date}</span>
+            <span class="weekday">{day.letter}</span>
+            <span>{day.date}</span>
           </time>
         </button>
       </li>
@@ -39,8 +39,6 @@
   h2 {
     margin: 0 var(--spacing-m);
     padding-inline-start: var(--spacing-xs);
-    font-size: var(--font-size-1);
-    font-weight: var(--font-weight-light-css);
   }
 
   ol {
@@ -89,7 +87,12 @@
   }
 
   .weekday {
-    font-size: var(--font-size-5);
+    font-size: var(--font-size-3);
+    line-height: calc(var(--font-size-5) * var(--line-height-base));
+  }
+
+  .sunday {
+    color: var(--app-action);
   }
 
   .selected time {

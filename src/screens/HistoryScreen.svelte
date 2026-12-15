@@ -62,7 +62,7 @@
       <ul class="history-list" data-node-id="44:1200" aria-label="Provvedimenti passati">
         {#each visibleRecords as record (record.id)}
           {@const open = openRecordId === record.id}
-          <li class="record" data-node-id={record.id}>
+          <li class="record bubble" data-node-id={record.id}>
             <details name="past-measures" {open} ontoggle={event => syncOpenRecord(record.id, event.currentTarget.open)}>
               <summary class="record-header" data-node-id={record.headerId}>
                 <span class="record-label">
@@ -110,10 +110,7 @@
   }
 
   .record {
-    padding: var(--spacing-s) var(--spacing-m);
-    border: var(--border-width) solid var(--app-border);
-    border-radius: var(--spacing-xl);
-    background-color: var(--app-card);
+    padding: var(--spacing-xl) var(--spacing-m);
     font-size: var(--font-size-2);
     font-weight: var(--font-weight-light-css);
   }
@@ -140,6 +137,7 @@
 
   .record-arrow {
     display: grid;
+    color: var(--app-accent);
     grid-template: 100% / 100%;
     place-items: center;
     flex: none;

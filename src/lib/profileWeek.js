@@ -13,7 +13,7 @@ export const days = [
     interventionTitle: 'Intervento di sabato',
     text: 'Con un contratto a termine è difficile trovare un proprietario disposto ad affittare.',
   },
-  { date: 29, letter: 'D', name: 'Domenica', gradient: true, emptyMessage: 'Nessun provvedimento previsto' },
+  { date: 29, letter: 'D', name: 'Domenica', isSunday: true, emptyMessage: 'Nessun provvedimento previsto' },
 ].map(({ text, ...day }) => {
   const upcoming = day.date > today
   return {

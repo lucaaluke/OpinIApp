@@ -3,7 +3,7 @@
   import ProfileWeek from '../components/ProfileWeek.svelte'
   import ProfileStat from '../components/ProfileStat.svelte'
   import OpinionDetailScreen from './OpinionDetailScreen.svelte'
-  import opinionsImage from '../assets/me/opinions.png'
+  import filamenti from '../assets/me/filamenti.png'
   import history from '../assets/me/history.svg'
   import { days, today } from '../lib/profileWeek.js'
 
@@ -26,10 +26,8 @@
       <LiveHeader title="Bentornato, Marco" section="me" />
 
       <div class="opinions-container" data-node-id="44:255">
-        <a class="opinions" href="#opinioni" data-node-id="41:253">
-          <div class="opinions-art" data-node-id="41:247">
-            <img src={opinionsImage} alt="" width="1157" height="1359" />
-          </div>
+        <a class="opinions bubble" href="#opinioni" data-node-id="41:253">
+          <img class="opinions-art" src={filamenti} alt="" width="2000" height="1420" data-node-id="41:247" />
           <div class="opinions-summary" data-node-id="44:256">
             <h2>Opinioni rilasciate:</h2>
             <p class="gradient-text">3228</p>
@@ -43,7 +41,7 @@
         <svelte:element
           this={selectedOpinion ? 'a' : 'section'}
           id="profile-intervention"
-          class="intervention"
+          class="intervention bubble"
           href={selectedOpinion ? '#me/' + selectedOpinion.slug : undefined}
           data-opinion-link={selectedOpinion?.slug}
           data-node-id="44:342"
@@ -64,9 +62,8 @@
         </svelte:element>
       </div>
 
-      <ul class="stats" data-node-id="44:368" aria-label="Statistiche personali">
+      <ul class="stats" class:paired={Boolean(selectedOpinion)} data-node-id="44:368" aria-label="Statistiche personali">
         <ProfileStat value="35.57" label="minuti registrati" nodeId="44:358" />
-        <ProfileStat value="1,4%" label="Influenza" nodeId="44:359" />
         {#if selectedOpinion}
           <ProfileStat value="2gg" label="Al provvedimento" nodeId="44:365" />
         {/if}
@@ -80,13 +77,6 @@
 <style>
   .me-screen {
     color: var(--app-text);
-    --text-gradient: linear-gradient(
-      90deg,
-      var(--app-gradient-start) 1.0979%,
-      var(--color3) 42.429%,
-      var(--color4) 63.095%,
-      var(--color5) 83.761%
-    );
   }
 
   .me-layout {
@@ -100,12 +90,12 @@
 
   .opinions,
   .intervention {
-    border-radius: var(--spacing-xl);
-    background: var(--app-panel);
-    box-shadow: var(--shadow-live-panel);
+    box-sizing: border-box;
+    padding-block: var(--spacing-xl);
   }
 
   .opinions {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 174fr) minmax(0, 123fr);
     gap: var(--spacing-xs);
@@ -124,36 +114,49 @@
   }
 
   .opinions-art {
-    position: relative;
-    block-size: 163px;
-    overflow: clip;
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+    opacity: 0.8;
+    transform: scaleX(-1);
   }
 
-  .opinions-art img {
-    position: absolute;
-    inset-block-start: -0.1%;
-    inset-inline-start: 0.06%;
-    inline-size: 100.3%;
-    block-size: auto;
+  :global([data-theme='dark']) .opinions-art {
+    opacity: 0.18;
+  }
+
+  @media (max-width: 22rem) {
+    .opinions-art {
+      object-position: center 10%;
+    }
   }
 
   .opinions-summary {
+    position: relative;
+    display: grid;
+    gap: var(--spacing-s);
+    grid-column: 2;
     text-align: center;
+  }
+
+  .me-layout :global(h2) {
+    font-size: var(--font-size-2);
+    font-weight: var(--font-weight-medium-css);
   }
 
   h2,
   p {
     margin: 0;
-    font-weight: var(--font-weight-medium-css);
-  }
-
-  h2 {
-    font-size: var(--font-size-2);
   }
 
   .opinions-summary p {
+    --text-gradient: var(--text-gradient-large);
     margin-inline: auto;
     font-size: var(--font-size-7);
+    font-weight: var(--font-weight-medium-css);
   }
 
   .intervention-container {
@@ -161,10 +164,9 @@
   }
 
   .intervention {
-    box-sizing: border-box;
     display: block;
     min-block-size: 113px;
-    padding: var(--spacing-m) var(--spacing-l);
+    padding-inline: var(--spacing-l);
     color: inherit;
     text-decoration: none;
   }
@@ -182,18 +184,15 @@
 
   .stats {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
     gap: var(--spacing-s) var(--spacing-xs);
     margin: 0;
     padding: 0 var(--spacing-m);
     list-style: none;
   }
 
-  @media (max-width: 22rem) {
-    .opinions-art img {
-      inset-block-start: auto;
-      inset-block-end: 0;
-    }
+  .stats.paired {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
 </style>

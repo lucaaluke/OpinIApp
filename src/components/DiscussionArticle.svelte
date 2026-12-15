@@ -21,7 +21,7 @@
   let trend = $derived(change > 0 ? 'In aumento' : change < 0 ? 'In calo' : 'Invariato')
 </script>
 
-<li class="article-row" class:expanded data-node-id={expanded ? '33:3542' : nodeId}>
+<li class="article-row bubble" class:expanded data-node-id={expanded ? '33:3542' : nodeId}>
   <button
     type="button"
     class="article-trigger"
@@ -68,10 +68,7 @@
     box-sizing: border-box;
     min-block-size: 0;
     padding-block-end: 0;
-    border-radius: var(--font-size-8);
-    background-color: var(--app-card);
-    font-weight: 300;
-    --article-padding-extra: calc(var(--spacing-xxs) * 1.5);
+    font-weight: var(--font-weight-light-css);
     --article-motion: 340ms cubic-bezier(0.2, 0, 0, 1);
     transition: padding-block-end var(--article-motion);
   }
@@ -84,7 +81,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     min-block-size: var(--touch-target-min);
-    padding-block: var(--spacing-s);
+    padding-block: var(--spacing-xl);
     padding-inline: var(--spacing-s) var(--spacing-m);
     border: 0;
     border-radius: inherit;
@@ -138,6 +135,7 @@
 
   .number {
     font-size: var(--font-size-2);
+    font-weight: var(--font-weight-bold-css);
     line-height: var(--font-size-1);
   }
 
@@ -161,13 +159,13 @@
 
   .expanded {
     --article-motion: 420ms cubic-bezier(0.2, 0, 0, 1);
-    padding-block-end: calc(var(--spacing-m) + var(--article-padding-extra));
+    padding-block-end: var(--spacing-xl);
   }
 
   .expanded .article-trigger {
     grid-template-columns: minmax(0, 1fr) max-content;
-    padding-block-start: calc(var(--spacing-s) + var(--article-padding-extra));
-    padding-block-end: var(--article-padding-extra);
+    padding-inline: var(--spacing-m);
+    padding-block-end: var(--spacing-xs);
   }
 
   .expanded .change {
@@ -176,6 +174,10 @@
 
   .expanded .number {
     line-height: var(--line-height-base);
+  }
+
+  .expanded .title {
+    font-weight: var(--font-weight-bold-css);
   }
 
   .expanded .chevron > :global(.live-icon) {
@@ -198,14 +200,13 @@
   }
 
   .article-detail-content {
-    padding: var(--spacing-s) var(--spacing-s) 0;
+    padding: var(--spacing-s) var(--spacing-m) 0;
     overflow-wrap: anywhere;
   }
 
   .article-text {
     display: grid;
     gap: var(--spacing-xs);
-    max-inline-size: 270px;
     font-size: var(--font-size-3);
     white-space: pre-line;
   }
@@ -216,16 +217,8 @@
 
   .opinion-count {
     margin-block-start: var(--spacing-m);
-    margin-inline-end: var(--spacing-xs);
     font-size: var(--font-size-1);
     font-weight: var(--font-weight-medium-css);
-    --text-gradient: linear-gradient(
-      90.63021875319615deg,
-      var(--app-gradient-start) 1.1592%,
-      var(--color3) 27.883%,
-      var(--color4) 41.245%,
-      var(--color5) 54.607%
-    );
   }
 
   .article-row:not(.expanded) .opinion-count {

@@ -47,7 +47,6 @@
 
   .settings-heading {
     margin: 0;
-    color: var(--app-text);
     font-size: var(--font-size-5);
     font-weight: var(--font-weight-bold-css);
     text-align: center;

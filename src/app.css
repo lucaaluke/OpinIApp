@@ -1,18 +1,71 @@
 @import './tokens/tokens.css';
 
+/* Use the named cuts directly. Grotesk Text starts at 55 Roman, so the
+   light styles use the matching 45/46 cuts from the Display family. */
+@font-face {
+  font-family: 'OpinIA Text';
+  src: local('NHaasGroteskDSPro-45Lt');
+  font-weight: 300;
+}
+
+@font-face {
+  font-family: 'OpinIA Text';
+  src: local('NHaasGroteskDSPro-46LtIt');
+  font-weight: 300;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'OpinIA Text';
+  src: local('NHaasGroteskTXPro-55Rg');
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'OpinIA Text';
+  src: local('NHaasGroteskTXPro-65Md');
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: 'OpinIA Display';
+  src: local('NHaasGroteskDSPro-45Lt');
+  font-weight: 300;
+}
+
+@font-face {
+  font-family: 'OpinIA Display';
+  src: local('NHaasGroteskDSPro-55Rg');
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'OpinIA Display';
+  src: local('NHaasGroteskDSPro-65Md');
+  font-weight: 500;
+}
+
 body {
   margin: 0;
+  color: var(--app-text);
   background-color: var(--app-background);
   font-family: var(--font-family-base);
   line-height: var(--line-height-base);
 }
 
 :where(h1, h2) {
+  color: var(--app-accent);
   font-family: var(--font-family-section-title);
 }
 
 :where(button, input, select, textarea) {
   font-family: inherit;
+}
+
+:where(.bubble) {
+  border-radius: var(--spacing-xl);
+  background: var(--app-card);
+  box-shadow: var(--shadow-card);
 }
 
 .gradient-text {
@@ -26,7 +79,7 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .gradient-text {
-    background-size: 180% 100%;
+    background-size: 140% 100%;
     animation: text-gradient-shift var(--text-gradient-duration) ease-in-out infinite alternate;
   }
 }

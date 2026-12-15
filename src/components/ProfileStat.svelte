@@ -4,7 +4,7 @@
   let { label, value, icon, nodeId, href } = $props()
 </script>
 
-<li class="profile-stat" class:history={Boolean(icon)} data-node-id={nodeId}>
+<li class="profile-stat bubble" class:history={Boolean(icon)} data-node-id={nodeId}>
   <svelte:element this={href ? 'a' : 'div'} {href} class="stat-content">
     {#if icon}
       <LiveIcon asset={icon} width="32.4914px" height="31.2543px" />
@@ -21,10 +21,6 @@
     box-sizing: border-box;
     min-block-size: 104.5px;
     min-inline-size: 0;
-    max-inline-size: 168px;
-    border-radius: var(--spacing-xl);
-    background: var(--app-panel);
-    box-shadow: var(--shadow-live-panel);
     font-size: var(--font-size-1);
     font-weight: var(--font-weight-medium-css);
     text-align: center;
@@ -48,18 +44,19 @@
     outline-offset: calc(-1 * var(--spacing-xxs));
   }
 
-  .profile-stat:nth-child(even) {
-    inline-size: 100%;
-    max-inline-size: 169px;
-    justify-self: end;
-  }
-
   .stat-value {
     font-size: var(--font-size-8);
   }
 
   .history {
-    background: var(--app-selection);
+    grid-column: 1 / -1;
+    background: var(--app-history-button);
     color: var(--neutral-100);
+  }
+
+  .history .stat-content {
+    flex-direction: row;
+    gap: var(--spacing-xs);
+    font-size: var(--font-size-2);
   }
 </style>

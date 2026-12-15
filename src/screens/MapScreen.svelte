@@ -214,7 +214,7 @@
           <ul class="places">
             {#each results as place (place.id)}
               <li>
-                <button type="button" class="place" aria-current={selected?.id === place.id ? 'location' : undefined} onclick={() => selectPlace(place, true)}>
+                <button type="button" class="place bubble" aria-current={selected?.id === place.id ? 'location' : undefined} onclick={() => selectPlace(place, true)}>
                   <span>{place.label}</span>
                   {#if place.description}
                     <span class="place-description">{place.description}</span>
@@ -235,7 +235,6 @@
     isolation: isolate;
     block-size: 100dvh;
     overflow: clip;
-    background: var(--app-panel);
     color: var(--app-text);
     --sheet-dock: calc(var(--navbar-height) + var(--navbar-bottom) + var(--spacing-xs));
     --sheet-handle-size: 58px;
@@ -246,6 +245,14 @@
 
   .expanded {
     --sheet-offset: 0px;
+  }
+
+  /* Align the sheet and the area behind the tabs to the same viewport. */
+  .map-screen,
+  .places-panel {
+    background-image: var(--app-background-image);
+    background-position: center bottom;
+    background-size: 100vw 100dvh;
   }
 
   .map-region {
@@ -262,7 +269,9 @@
     padding-block-start: env(safe-area-inset-top);
     border-end-start-radius: var(--spacing-xl);
     border-end-end-radius: var(--spacing-xl);
-    background: var(--app-background);
+    background-color: var(--app-background);
+    background-image: var(--app-background-image);
+    background-size: 100% 100dvh;
   }
 
   .map-tools > :global(.live-header),
@@ -277,6 +286,7 @@
   }
 
   .map-search {
+    --app-disabled: var(--app-secondary);
     padding: var(--spacing-xs) var(--spacing-m) 0;
   }
 
@@ -286,7 +296,7 @@
     box-sizing: border-box;
     block-size: 100%;
     padding: var(--spacing-m);
-    background-color: var(--app-panel);
+    background: var(--app-card);
     text-align: center;
   }
 
@@ -302,16 +312,17 @@
   }
 
   .places-panel {
+    --panel-shift: clamp(0px, var(--sheet-offset) + var(--drag-offset, 0px), var(--sheet-size) - var(--sheet-handle-size));
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     box-sizing: border-box;
     block-size: 100%;
     border-radius: var(--spacing-m) var(--spacing-m) 0 0;
-    background: var(--app-panel);
+    background-position: center calc(100% + var(--sheet-dock) - var(--panel-shift));
     font-size: var(--font-size-2);
     pointer-events: auto;
-    translate: 0 clamp(0px, var(--sheet-offset) + var(--drag-offset, 0px), var(--sheet-size) - var(--sheet-handle-size));
-    transition: translate var(--sheet-motion);
+    translate: 0 var(--panel-shift);
+    transition: translate var(--sheet-motion), background-position var(--sheet-motion);
   }
 
   .dragging .places-panel {
@@ -335,7 +346,7 @@
     gap: var(--spacing-xs);
     inline-size: 100%;
     min-block-size: var(--sheet-handle-size);
-    padding: var(--spacing-xs) var(--spacing-m);
+    padding: var(--spacing-s) var(--spacing-m) var(--spacing-xs);
     border: 0;
     border-radius: inherit;
     background: transparent;
@@ -375,10 +386,9 @@
     flex-direction: column;
     gap: var(--spacing-xs);
     inline-size: 100%;
-    padding: var(--spacing-s) var(--spacing-m);
+    padding: var(--spacing-xl) var(--spacing-m);
     border: 0;
-    border-radius: var(--spacing-xl);
-    background: var(--app-card);
+    border-radius: var(--radius-pill);
     color: inherit;
     font: inherit;
     font-weight: var(--font-weight-light-css);

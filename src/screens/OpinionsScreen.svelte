@@ -30,7 +30,7 @@
         <ul class="opinions-list" data-node-id="44:1123" aria-label="Opinioni rilasciate">
           {#each visibleOpinions as entry (entry.id)}
             <li data-node-id={entry.id}>
-              <a class="opinion" href={'#opinioni/' + entry.slug} data-opinion-link={entry.slug}>
+              <a class="opinion bubble" href={'#opinioni/' + entry.slug} data-opinion-link={entry.slug}>
                 <OpinionContent opinion={entry} preview />
               </a>
             </li>
@@ -67,10 +67,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
-    padding: var(--spacing-s) var(--spacing-m);
-    border: var(--border-width) solid var(--app-border);
-    border-radius: var(--spacing-xl);
-    background: var(--app-card);
+    padding: var(--spacing-xl) var(--spacing-m);
     color: inherit;
     text-decoration: none;
   }

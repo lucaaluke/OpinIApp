@@ -25,13 +25,12 @@
     --intro-duration: 3140ms;
     --intro-square-delay: calc(var(--intro-entry-duration) - 200ms);
     --intro-repetitions: infinite;
-    --splash-background: var(--splash-base) url('../assets/splash/background.png') center / cover no-repeat;
-    background: var(--splash-background);
+    background: var(--light-gradient);
   }
 
   .with-next-screen {
     --intro-repetitions: 1;
-    background: var(--splash-base);
+    background: var(--app-background);
   }
 
   .splash-layer {
@@ -40,7 +39,7 @@
     z-index: 2;
     block-size: 100dvh;
     overflow: clip;
-    background: var(--splash-background);
+    background: var(--light-gradient);
     animation: splash-drop var(--intro-duration) linear both;
     animation-delay: var(--intro-square-delay);
     animation-iteration-count: var(--intro-repetitions);
