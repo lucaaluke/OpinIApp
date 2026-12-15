@@ -282,12 +282,12 @@
     translate: -50% 0;
     inline-size: 15px;
     block-size: 18.7174px;
-    background-color: var(--500);
+    background-color: var(--600);
     mask: url('../assets/icons/map-marker.svg') center / contain no-repeat;
   }
 
   .map-canvas :global(.map-pin:focus-visible) {
-    outline: var(--border-width) solid var(--500);
+    outline: var(--border-width) solid var(--600);
     outline-offset: calc(-1 * var(--spacing-xxs));
   }
 

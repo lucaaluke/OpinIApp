@@ -33,7 +33,7 @@
   <div class="header-icons" data-node-id={ids.icons}>
     {#if section !== 'cronologia'}
       <a class="history-link" href="#cronologia" aria-label="Provvedimenti passati">
-        <LiveIcon asset={history} width="var(--header-icon-width)" height="auto" />
+        <LiveIcon asset={history} width="var(--header-icon-width)" />
       </a>
     {/if}
     <a class="settings-link" href="#impostazioni" aria-label="Impostazioni">
@@ -94,7 +94,7 @@
   }
 
   .history-link {
-    --header-icon-width: 17.3333px;
+    --header-icon-width: 20px;
     --header-hit-shift: calc(-1 * var(--spacing-xs));
   }
 
@@ -127,7 +127,4 @@
     inset-inline-start: calc(-1 * var(--header-hit-shift));
   }
 
-  .history-link > :global(.live-icon) {
-    aspect-ratio: 32.4914 / 31.2543;
-  }
 </style>

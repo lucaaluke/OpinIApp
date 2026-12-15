@@ -82,11 +82,11 @@
   --shadow-card: 0 var(--spacing-xxs) var(--spacing-s) color-mix(in srgb, var(--800) 9%, transparent);
   --app-text: var(--neutral-b);
   --app-secondary: var(--app-text);
-  --app-accent: var(--500);
+  --app-accent: var(--600);
   --app-action: var(--app-accent);
   --app-link: var(--app-accent);
   --app-disabled: var(--neutral-600);
-  --app-selection: var(--500);
+  --app-selection: var(--600);
   --app-history-base: var(--500);
   --app-history-button:
     radial-gradient(ellipse 64% 145% at 103% 0%, color-mix(in srgb, var(--color5) 80%, transparent), transparent 90%),

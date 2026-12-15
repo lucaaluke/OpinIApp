@@ -165,18 +165,16 @@
     box-sizing: border-box;
     gap: var(--spacing-xxs);
     min-block-size: calc(var(--navbar-height) - 2 * (var(--spacing-xxs) + var(--border-width)));
-    color: var(--500);
+    color: var(--600);
     font-size: min(var(--font-size-1), 4.3cqw);
     line-height: calc(var(--font-size-3) + var(--spacing-xxs));
     text-align: center;
     text-decoration: none;
     white-space: nowrap;
-    transition: color var(--selection-motion);
   }
 
   .tab-icon {
     display: grid;
-    color: var(--600);
     place-items: center;
     inline-size: var(--icon-size-m);
     block-size: var(--icon-size-m);
@@ -184,12 +182,11 @@
 
   .tab:focus-visible {
     border-radius: var(--radius-pill);
-    outline: var(--border-width) solid var(--500);
+    outline: var(--border-width) solid currentColor;
     outline-offset: calc(-1 * var(--spacing-xxs));
   }
 
   .current {
-    color: var(--600);
     font-weight: var(--font-weight-bold-css);
   }
 

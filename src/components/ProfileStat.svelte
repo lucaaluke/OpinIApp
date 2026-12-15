@@ -7,7 +7,7 @@
 <li class="profile-stat bubble" class:history={Boolean(icon)} data-node-id={nodeId}>
   <svelte:element this={href ? 'a' : 'div'} {href} class="stat-content">
     {#if icon}
-      <LiveIcon asset={icon} width="32.4914px" height="31.2543px" />
+      <LiveIcon asset={icon} width="36px" />
     {:else}
       <span class="stat-value">{value}</span>
     {/if}
