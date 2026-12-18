@@ -2,7 +2,7 @@
   // Each pair is the article number and the number of dots in its stack.
   const groups = [
     {
-      name: 'Principi',
+      name: 'Fondamentali',
       columns: [[1, 7], [7, 2], [8, 3], [9, 5], [10, 9], [11, 1]],
     },
     {
@@ -212,15 +212,13 @@
 
   figcaption {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    margin-block-start: calc(-1 * var(--spacing-xs));
   }
 
   button {
     display: grid;
     place-items: center;
-    margin-block-start: var(--spacing-xs);
     inline-size: var(--touch-target-min);
     block-size: var(--touch-target-min);
     background: transparent;
@@ -239,13 +237,16 @@
   button:last-child :global(.live-icon) { rotate: 90deg; }
 
   .category {
-    display: grid;
-    justify-items: center;
-    gap: var(--spacing-xs);
+    position: relative;
+    display: flex;
+    justify-content: center;
     font-weight: var(--font-weight-bold-css);
+    translate: 0 -8px;
   }
 
   .pagination {
+    position: absolute;
+    inset-block-start: calc(100% + var(--spacing-xs));
     display: flex;
     gap: var(--spacing-xxs);
   }
