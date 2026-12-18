@@ -164,9 +164,9 @@
         bind:value={() => query, updateQuery}
         placeholder="cerca un luogo"
         label="Cerca un luogo sulla mappa"
-        submitLabel="Cerca sulla mappa"
         {pending}
         onSubmit={submitSearch}
+        onClose={() => (expanded = false)}
         nodeIds={{ container: '44:866', field: '44:847', input: '44:848' }}
       />
     </div>
@@ -286,7 +286,6 @@
   }
 
   .map-search {
-    --app-disabled: var(--app-secondary);
     padding: var(--spacing-xs) var(--spacing-m) 0;
   }
 

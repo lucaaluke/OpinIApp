@@ -2,7 +2,6 @@
   import LiveIcon from './LiveIcon.svelte'
   import settings from '../assets/icons/settings.svg'
   import back from '../assets/icons/opinions-back.svg'
-  import history from '../assets/me/history.svg'
 
   let { title = 'Discussione Live', section = 'aggiornamenti', backHref, backLabel = 'Torna a Me' } = $props()
 
@@ -30,16 +29,9 @@
   {:else}
     {@render heading()}
   {/if}
-  <div class="header-icons" data-node-id={ids.icons}>
-    {#if section !== 'cronologia'}
-      <a class="history-link" href="#cronologia" aria-label="Provvedimenti passati">
-        <LiveIcon asset={history} width="var(--header-icon-width)" />
-      </a>
-    {/if}
-    <a class="settings-link" href="#impostazioni" aria-label="Impostazioni">
-      <LiveIcon asset={settings} width="var(--header-icon-width)" height="17.5px" />
-    </a>
-  </div>
+  <a class="settings-link" href="#impostazioni" aria-label="Impostazioni" data-node-id={ids.icons}>
+    <LiveIcon asset={settings} width="var(--header-icon-width)" height="17.5px" />
+  </a>
 </header>
 
 <style>
@@ -81,32 +73,13 @@
   }
 
   .back-link:focus-visible,
-  .history-link:focus-visible,
   .settings-link:focus-visible {
     outline: var(--border-width) solid var(--app-action);
     outline-offset: calc(-1 * var(--spacing-xxs));
   }
 
-  .header-icons {
-    display: flex;
-    flex: none;
-    gap: var(--spacing-s);
-  }
-
-  .history-link {
-    --header-icon-width: 20px;
-    --header-hit-shift: calc(-1 * var(--spacing-xs));
-  }
-
   .settings-link {
     --header-icon-width: 17.4971px;
-    --header-hit-shift: var(--spacing-xs);
-  }
-
-  .history-link,
-  .settings-link {
-    position: relative;
-    inset-inline-start: var(--header-hit-shift);
     display: grid;
     place-items: center;
     flex: none;
@@ -120,11 +93,6 @@
     background: transparent;
     color: inherit;
     cursor: pointer;
-  }
-
-  .header-icons :global(.live-icon) {
-    position: relative;
-    inset-inline-start: calc(-1 * var(--header-hit-shift));
   }
 
 </style>

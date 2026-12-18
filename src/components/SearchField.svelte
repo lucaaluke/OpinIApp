@@ -1,50 +1,92 @@
 <script>
   import LiveIcon from './LiveIcon.svelte'
-  import search from '../assets/map/search.svg'
   import close from '../assets/icons/search-clear.svg'
 
-  let { value = $bindable(''), placeholder, label, submitLabel = label, pending = false, onSubmit, nodeIds } = $props()
+  let {
+    value = $bindable(''),
+    editing = $bindable(false),
+    placeholder,
+    label,
+    pending = false,
+    onSubmit,
+    onClose,
+    nodeIds = {},
+  } = $props()
   let input
+
+  function focus() {
+    input?.focus({ preventScroll: true })
+  }
 
   function submit(event) {
     event.preventDefault()
+    if (pending || !value.trim()) return
+    input.blur()
     onSubmit?.()
   }
 
-  function clearSearch() {
+  function closeSearch() {
     value = ''
-    input?.focus()
+    editing = false
+    input.blur()
+    onClose?.()
+  }
+
+  function leaveSearch(event) {
+    if (!value && !event.currentTarget.contains(event.relatedTarget)) editing = false
+  }
+
+  function handleKey(event) {
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    event.stopPropagation()
+    closeSearch()
   }
 </script>
 
 <div class="search-container" data-node-id={nodeIds.container}>
-  <form class="search-field bubble" class:has-value={value.length > 0} role="search" onsubmit={submit} data-node-id={nodeIds.field}>
-    <input type="search" enterkeyhint="search" aria-label={label} {placeholder} bind:this={input} bind:value data-node-id={nodeIds.input} />
-    {#if value.length > 0}
-      <button type="button" class="search-action clear-icon" aria-label="Cancella ricerca" onclick={clearSearch}>
-        <span class="clear-glyph">
-          <LiveIcon asset={close} width="17.1072px" height="17.1071px" />
-        </span>
+  <form class="search-field bubble" role="search" aria-busy={pending} onsubmit={submit} onfocusout={leaveSearch} data-node-id={nodeIds.field}>
+    <input
+      type="search"
+      enterkeyhint="search"
+      aria-label={label}
+      {placeholder}
+      bind:this={input}
+      bind:value
+      onfocus={() => (editing = true)}
+      onkeydown={handleKey}
+      data-node-id={nodeIds.input}
+    />
+    {#if editing || value.length > 0}
+      <button type="button" class="search-action close-icon" aria-label="Chiudi ricerca" onclick={closeSearch}>
+        <LiveIcon asset={close} width="17.1072px" height="17.1071px" />
+      </button>
+    {:else}
+      <button type="button" class="search-action" aria-label={label} onclick={focus}>
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="7" cy="7" r="5.75" />
+          <path d="M11.25 11.25 15.75 15.75" stroke-linecap="round" />
+        </svg>
       </button>
     {/if}
-    <button type="submit" class="search-action search-icon" aria-label={submitLabel} disabled={pending || !value.trim()}>
-      <LiveIcon asset={search} width="var(--search-glyph-size)" />
-    </button>
   </form>
 </div>
 
 <style>
   .search-container {
-    padding-block-end: var(--spacing-s);
+    padding-block-end: var(--search-spacing, var(--spacing-s));
   }
 
   .search-field {
-    --search-glyph-size: 16.113px;
+    /* Keep the 44px touch targets centered within the 38px pill. */
     position: relative;
     display: flex;
-    align-items: center;
     block-size: 38px;
+    align-items: center;
+    margin: 0;
+    padding: 0;
     border-radius: var(--radius-pill);
+    color: var(--neutral-700);
   }
 
   .search-field:focus-within {
@@ -55,32 +97,33 @@
     box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: 0;
-    min-block-size: var(--touch-target-min);
-    padding-inline: var(--spacing-m) var(--spacing-xxl);
+    block-size: var(--touch-target-min);
+    padding-inline: var(--spacing-m) calc(var(--touch-target-min) + var(--spacing-xs));
     border: 0;
     border-radius: inherit;
     outline: none;
     background: transparent;
-    color: inherit;
+    color: var(--neutral-b);
     appearance: none;
     font: inherit;
     font-size: var(--font-size-2);
   }
 
   input::placeholder {
-    color: var(--app-secondary);
+    color: var(--neutral-700);
+    opacity: 1;
   }
 
   input::-webkit-search-cancel-button {
     display: none;
   }
 
-  .has-value input {
-    padding-inline-end: calc(2 * var(--touch-target-min) + var(--spacing-s));
-  }
-
   .search-action {
     position: absolute;
+    inset-inline-end: var(--spacing-xs);
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    z-index: 1;
     display: grid;
     place-items: center;
     inline-size: var(--touch-target-min);
@@ -89,26 +132,14 @@
     border: 0;
     border-radius: var(--radius-pill);
     background: transparent;
-    color: var(--app-action);
+    color: var(--neutral-700);
     cursor: pointer;
   }
 
-  .search-icon {
-    inset-inline-end: var(--spacing-xs);
-  }
-
-  .clear-icon {
-    inset-inline-end: calc(var(--spacing-xs) + var(--touch-target-min));
-  }
-
-  .clear-glyph {
-    justify-self: end;
-    margin-inline-end: calc(var(--spacing-s) - (var(--touch-target-min) - var(--search-glyph-size)) / 2);
-  }
-
-  .search-action:disabled {
-    color: var(--app-disabled);
-    cursor: default;
+  .search-action svg {
+    display: block;
+    inline-size: 17px;
+    block-size: 17px;
   }
 
   .search-action:focus-visible {

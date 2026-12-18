@@ -1,53 +1,80 @@
 <script module>
-  // Testo vigente del Senato: https://www.senato.it/istituzione/la-costituzione
-  import constitutionArticles from '../lib/constitutionArticles.json'
-
   const rowNodes = ['33:2973', '33:3299', '33:3343', '33:3365']
-  const firstTrends = [randomInteger(1, 9), randomInteger(-9, -1), 0]
 
-  const articles = constitutionArticles
-    .map(article => ({ ...article, opinionCount: randomInteger(12000, 51000) }))
-    .sort((a, b) => b.opinionCount - a.opinionCount)
-    .map((article, index) => ({
-      ...article,
-      nodeId: rowNodes[index],
-      change: firstTrends[index] ?? randomInteger(-9, 9),
-    }))
-
-  function randomInteger(min, max) {
-    return min + Math.floor(Math.random() * (max - min + 1))
+  function normalizeText(text) {
+    return text.trim().toLocaleLowerCase('it-IT').normalize('NFD').replace(/\p{M}/gu, '')
   }
 </script>
 
 <script>
   import LiveHeader from '../components/LiveHeader.svelte'
   import DiscussionChart from '../components/DiscussionChart.svelte'
+  import { groups } from '../lib/discussion.js'
   import DiscussionArticle from '../components/DiscussionArticle.svelte'
-  import LiveIcon from '../components/LiveIcon.svelte'
-  import search from '../assets/live/search.svg'
+  import SearchField from '../components/SearchField.svelte'
+
+  let category = $state.raw(groups[0])
   let openArticleId = $state(null)
+  let searchOpen = $state(false)
+  let query = $state('')
+  let results = $state()
+
+  let term = $derived(normalizeText(query))
+  let articleNumber = $derived(term.match(/^(?:art(?:icolo|\.)?\s*)?(\d+)$/)?.[1])
+  let visibleArticles = $derived(category.ranking.filter(({ number, title, paragraphs }) => {
+    if (!term) return true
+    if (articleNumber) return number === Number(articleNumber)
+    return normalizeText([title, ...paragraphs].join(' ')).includes(term)
+  }))
+
+  function focusResults() {
+    const firstResult = results.querySelector('button') ?? results
+    firstResult.focus()
+  }
+
+  function onCategoryChange(group) {
+    category = group
+    openArticleId = null
+  }
 </script>
+
+<svelte:window onkeydown={event => {
+  if (searchOpen && event.key === 'Escape') {
+    query = ''
+    searchOpen = false
+  }
+}} />
 
 <div class="live-screen" data-node-id="12:1620">
   <div class="live-layout">
     <LiveHeader />
 
-    <DiscussionChart />
+    <DiscussionChart {onCategoryChange} />
 
-    <section class="articles-container" data-node-id="33:2963" aria-labelledby="discussion-articles">
+    <section class="articles-container" data-node-id="33:2963" aria-label="Articoli più discussi">
       <div class="articles-heading" data-node-id="33:2966">
-        <h2 id="discussion-articles" data-node-id="33:2967">Articoli più discussi</h2>
-        <LiveIcon asset={search} width="16.113px" />
+        <SearchField
+          bind:value={query}
+          bind:editing={searchOpen}
+          placeholder="cerca un articolo"
+          label="Cerca negli articoli della sezione {category.name}"
+          onSubmit={focusResults}
+        />
       </div>
-      <ul class="articles-list">
-        {#each articles as article (article.number)}
-          <DiscussionArticle
-            {...article}
-            expanded={openArticleId === article.number}
-            onToggle={() => (openArticleId = openArticleId === article.number ? null : article.number)}
-          />
-        {/each}
-      </ul>
+      {#if visibleArticles.length}
+        <ul class="articles-list" bind:this={results}>
+          {#each visibleArticles as article, index (article.number)}
+            <DiscussionArticle
+              {...article}
+              nodeId={rowNodes[index]}
+              expanded={openArticleId === article.number}
+              onToggle={() => (openArticleId = openArticleId === article.number ? null : article.number)}
+            />
+          {/each}
+        </ul>
+      {:else}
+        <p role="status" tabindex="-1" bind:this={results}>Nessun articolo trovato in {category.name}.</p>
+      {/if}
     </section>
   </div>
 </div>
@@ -63,29 +90,20 @@
   }
 
   .articles-container {
+    --article-gap: var(--spacing-xs);
     container: live-panel / inline-size;
-    padding-block: var(--spacing-xl) var(--spacing-m);
+    padding-block: var(--spacing-l) var(--spacing-m);
     padding-inline: var(--spacing-m);
   }
-
+fai 
   .articles-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-xs);
-    padding-block-end: var(--spacing-s);
-  }
-
-  h2 {
-    margin: 0;
-    color: inherit;
-    font-size: var(--font-size-2);
+    --search-spacing: calc(2 * var(--article-gap));
   }
 
   .articles-list {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xs);
+    gap: var(--article-gap);
     margin: 0;
     padding: 0;
     list-style: none;

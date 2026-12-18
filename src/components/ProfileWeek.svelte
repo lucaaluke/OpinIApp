@@ -3,7 +3,7 @@
 </script>
 
 <section class="week" data-node-id="44:535" aria-labelledby="profile-month">
-  <h2 id="profile-month" data-node-id="44:1259">Novembre 2026</h2>
+  <h2 class="profile-heading" id="profile-month" data-node-id="44:1259">Novembre 2026</h2>
   <ol data-node-id="44:1261">
     {#each days as day (day.date)}
       <li>
@@ -36,19 +36,11 @@
     color: var(--app-text);
   }
 
-  h2 {
-    margin: 0 var(--spacing-m);
-    padding-inline-start: var(--spacing-xs);
-    color: inherit;
-    font-family: var(--font-family-base);
-    font-weight: var(--font-weight-roman-css);
-  }
-
   ol {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 0;
+    margin-block: calc(var(--spacing-s) - var(--spacing-xs)) 0;
     margin-inline: clamp(0px, (100% - 7 * var(--touch-target-min)) / 2, var(--spacing-m));
     padding: 0;
     list-style: none;

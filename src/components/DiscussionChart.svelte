@@ -1,30 +1,5 @@
 <script module>
-  // Each pair is the article number and the number of dots in its stack.
-  const groups = [
-    {
-      name: 'Fondamentali',
-      columns: [[1, 7], [7, 2], [8, 3], [9, 5], [10, 9], [11, 1]],
-    },
-    {
-      name: 'Civili',
-      columns: [
-        [13, 3], [14, 3], [15, 4], [16, 1], [17, 3], [18, 3], [19, 2],
-        [20, 4], [21, 6], [22, 1], [24, 2], [25, 1], [27, 1],
-      ],
-    },
-    {
-      name: 'Etico-sociali',
-      columns: [[29, 4], [30, 2], [31, 1], [32, 5], [34, 6]],
-    },
-    {
-      name: 'Economici',
-      columns: [[36, 3], [37, 7], [39, 1], [40, 10], [41, 1], [43, 4], [44, 2], [45, 3]],
-    },
-    {
-      name: 'Politici',
-      columns: [[50, 3], [51, 5], [52, 1]],
-    },
-  ]
+  import { groups } from '../lib/discussion.js'
 
   // The columns and the divider share a centre below the visible chart.
   const centreY = 700
@@ -58,6 +33,7 @@
   import LiveIcon from './LiveIcon.svelte'
   import chevron from '../assets/live/chevron.svg'
 
+  let { onCategoryChange } = $props()
   let track
   let position = $state(0)
   let active = $derived(Math.round(position))
@@ -66,7 +42,10 @@
 
   function syncCategory() {
     const width = track.getBoundingClientRect().width
-    if (width) position = Math.max(0, Math.min(track.scrollLeft / width, groups.length - 1))
+    if (!width) return
+    const previous = active
+    position = Math.max(0, Math.min(track.scrollLeft / width, groups.length - 1))
+    if (active !== previous) onCategoryChange(groups[active])
   }
 
   function goTo(index) {
@@ -99,18 +78,18 @@
 <figure data-node-id="6683:405" aria-label="Discussione sugli articoli della Costituzione per categoria">
   <div class="wheel">
     <svg viewBox="-177 0 354 204" role="img" aria-label={groups[active].name}>
-      <desc>{groups[active].columns.map(([number, count]) => `Articolo ${number}: ${count} ${count === 1 ? 'punto' : 'punti'}`).join(', ')}</desc>
+      <desc>{groups[active].columns.map(({ number, opinionCount }) => `Articolo ${number}: ${opinionCount.toLocaleString('it-IT')} opinioni`).join(', ')}</desc>
       <g transform={`rotate(${rotation} 0 ${centreY})`}>
         {#each groups as group, index (group.name)}
           {@const step = spread / group.columns.length}
-          {#each group.columns as [article, count], column (article)}
+          {#each group.columns as { number, points }, column (number)}
             {@const angle = (column + 0.5) * step - spread / 2}
             <g transform={`rotate(${index * sectorAngle + angle} 0 ${centreY})`}>
               <line y1="4" y2="140" stroke="currentColor" stroke-opacity="0.12" />
-              {#each dots(count) as dot}
+              {#each dots(points) as dot}
                 <circle class={dot.color} cy={dot.y} r={dot.radius} />
               {/each}
-              <text y="158" transform={`rotate(${-angle} 0 158)`}>{article}</text>
+              <text y="158" transform={`rotate(${-angle} 0 158)`}>{number}</text>
             </g>
           {/each}
         {/each}
@@ -214,6 +193,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    margin-block-start: var(--spacing-xs);
   }
 
   button {

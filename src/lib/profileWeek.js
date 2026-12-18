@@ -25,3 +25,26 @@ export const days = [
     } : null,
   }
 })
+
+// Sample days with an opinion in November, before the week shown in the profile.
+const earlierOpinionDays = [2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 16, 18, 19, 20, 21]
+
+export function getActivityStats(week, currentDay, previousDays) {
+  const activeDays = new Set(previousDays.filter(date => date <= currentDay))
+  for (const { date, opinion } of week) {
+    if (date <= currentDay && opinion) activeDays.add(date)
+  }
+
+  const goalDays = week.filter(day => !day.isSunday)
+  const weeklyCount = goalDays.filter(day => activeDays.has(day.date)).length
+  let streak = 0
+  let longestStreak = 0
+  for (let date = 1; date <= currentDay; date++) {
+    streak = activeDays.has(date) ? streak + 1 : 0
+    longestStreak = Math.max(longestStreak, streak)
+  }
+
+  return { streak, longestStreak, monthlyCount: activeDays.size, weeklyCount, weeklyGoal: goalDays.length }
+}
+
+export const activity = getActivityStats(days, today, earlierOpinionDays)

@@ -2,6 +2,7 @@
   import LiveIcon from '../components/LiveIcon.svelte'
   import ScreenBackLink from '../components/ScreenBackLink.svelte'
   import moon from '../assets/live/moon.svg'
+  import history from '../assets/me/history.svg'
   import { getTheme } from '../lib/theme.js'
 
   let { backHref } = $props()
@@ -17,6 +18,9 @@
     <button class="theme-setting" type="button" aria-label="Tema scuro" aria-pressed={theme.dark} onclick={theme.toggle}>
       <LiveIcon asset={moon} width="17.3333px" height="17.3331px" />
     </button>
+    <a class="history-link" href="#cronologia" aria-label="Cronologia provvedimenti">
+      <LiveIcon asset={history} width="20px" />
+    </a>
   </div>
 </div>
 
@@ -51,6 +55,7 @@
     text-align: center;
   }
 
+  .history-link,
   .theme-setting {
     display: grid;
     place-items: center;
@@ -68,7 +73,9 @@
     color: var(--app-accent);
   }
 
+  .history-link:focus-visible,
   .theme-setting:focus-visible {
     outline: var(--border-width) solid var(--app-action);
+    outline-offset: var(--spacing-xxs);
   }
 </style>
