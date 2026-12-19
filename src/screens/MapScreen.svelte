@@ -1,5 +1,6 @@
 <script>
   import { onDestroy, onMount, tick } from 'svelte'
+  import SheetHandle from '../components/SheetHandle.svelte'
   import LiveHeader from '../components/LiveHeader.svelte'
   import SearchField from '../components/SearchField.svelte'
   import { mapPlaces, searchLocalPlaces, searchPlaces } from '../lib/placeSearch.js'
@@ -13,7 +14,6 @@
   let searchStatus = $state('')
   let pending = $state(false)
   let expanded = $state(false)
-  let dragOffset = 0
   let dragging = $state(false)
   let headerHeight = $state(0)
   let request
@@ -22,10 +22,8 @@
   let mapRegion = $state()
   let panelViewport
   let placesPanel
-  let panelToggle
-  let setDragOffset
-  let dragStart
-  let suppressClick = false
+  let panelToggle = $state()
+  let setDragOffset = $state()
 
   onMount(() => {
     const panel = placesPanel
@@ -82,35 +80,6 @@
     const top = Math.min(mapTools.offsetHeight + 74, height / 2)
     const bottom = Math.min(coveredBottom + 16, height - top - Math.min(80, height / 2))
     return { top, right: 32, bottom, left: 32 }
-  }
-
-  function startDrag(event) {
-    if (!event.isPrimary || event.button !== 0) return
-    suppressClick = false
-    dragStart = { id: event.pointerId, y: event.clientY }
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
-
-  function moveDrag(event) {
-    if (dragStart?.id !== event.pointerId) return
-    dragOffset = event.clientY - dragStart.y
-    dragging ||= Math.abs(dragOffset) > 6
-    if (dragging) setDragOffset(dragOffset)
-  }
-
-  function finishDrag(event) {
-    if (dragStart?.id !== event.pointerId) return
-    suppressClick = dragging
-    if (event.type === 'pointerup' && Math.abs(dragOffset) >= 24) expanded = dragOffset < 0
-    dragStart = null
-    dragging = false
-    dragOffset = 0
-    setDragOffset(0)
-  }
-
-  function togglePanel(event) {
-    if (event.detail === 0 || !suppressClick) expanded = !expanded
-    suppressClick = false
   }
 
   function closePanelOnEscape(event) {
@@ -192,19 +161,14 @@
   <div class="panel-viewport" bind:this={panelViewport}>
     <section class="places-panel" bind:this={placesPanel} aria-labelledby="map-results">
       <h2 id="map-results">
-        <button
-          class="panel-toggle"
-          type="button"
-          bind:this={panelToggle}
-          aria-expanded={expanded}
-          aria-controls="map-places"
-          onclick={togglePanel}
-          onpointerdown={startDrag}
-          onpointermove={moveDrag}
-          onpointerup={finishDrag}
-          onpointercancel={finishDrag}
-          onlostpointercapture={finishDrag}
-        >Piazze Opinia</button>
+        <SheetHandle
+          bind:element={panelToggle}
+          bind:dragging
+          {expanded}
+          controls="map-places"
+          {setDragOffset}
+          onChange={open => (expanded = open)}
+        >Piazze Opinia</SheetHandle>
       </h2>
       <div id="map-places" class="places-content" inert={!expanded}>
         {#if searchStatus}
@@ -215,7 +179,7 @@
             {#each results as place (place.id)}
               <li>
                 <button type="button" class="place bubble" aria-current={selected?.id === place.id ? 'location' : undefined} onclick={() => selectPlace(place, true)}>
-                  <span>{place.label}</span>
+                  <strong>{place.label}</strong>
                   {#if place.description}
                     <span class="place-description">{place.description}</span>
                   {/if}
@@ -337,32 +301,6 @@
     font-size: var(--font-size-3);
   }
 
-  .panel-toggle {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: var(--spacing-xs);
-    inline-size: 100%;
-    min-block-size: var(--sheet-handle-size);
-    padding: var(--spacing-s) var(--spacing-m) var(--spacing-xs);
-    border: 0;
-    border-radius: inherit;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    touch-action: none;
-    user-select: none;
-    cursor: grab;
-  }
-
-  .panel-toggle::before {
-    content: '';
-    inline-size: var(--spacing-xl);
-    block-size: var(--spacing-xxs);
-    border-radius: var(--radius-pill);
-    background: var(--app-secondary);
-  }
-
   .places-content {
     overflow-y: auto;
     overscroll-behavior-y: contain;
@@ -382,11 +320,10 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xs);
+    gap: var(--spacing-xxs);
     inline-size: 100%;
-    padding: var(--spacing-xl) var(--spacing-m);
+    padding: var(--spacing-s) var(--spacing-m);
     border: 0;
-    border-radius: var(--radius-pill);
     color: inherit;
     font: inherit;
     text-align: start;
@@ -394,8 +331,7 @@
     cursor: pointer;
   }
 
-  .place:focus-visible,
-  .panel-toggle:focus-visible {
+  .place:focus-visible {
     outline: var(--border-width) solid var(--app-action);
     outline-offset: calc(-1 * var(--spacing-xxs));
   }

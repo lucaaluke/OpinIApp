@@ -86,7 +86,8 @@
     margin: 0;
     padding: 0;
     border-radius: var(--radius-pill);
-    color: var(--neutral-700);
+    --search-hint: color-mix(in srgb, var(--app-text) 46%, var(--neutral-700));
+    color: var(--search-hint);
   }
 
   .search-field:focus-within {
@@ -103,14 +104,14 @@
     border-radius: inherit;
     outline: none;
     background: transparent;
-    color: var(--neutral-b);
+    color: var(--app-text);
     appearance: none;
     font: inherit;
     font-size: var(--font-size-2);
   }
 
   input::placeholder {
-    color: var(--neutral-700);
+    color: var(--search-hint);
     opacity: 1;
   }
 
@@ -132,7 +133,7 @@
     border: 0;
     border-radius: var(--radius-pill);
     background: transparent;
-    color: var(--neutral-700);
+    color: inherit;
     cursor: pointer;
   }
 

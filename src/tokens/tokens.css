@@ -67,11 +67,14 @@
     0 var(--spacing-xxs) var(--spacing-s) color-mix(in srgb, var(--800) 9%, transparent),
     inset 0 var(--border-width) 0 color-mix(in srgb, var(--neutral-100) 55%, transparent);
 
-  --light-gradient:
-    radial-gradient(ellipse 115% 68% at 100% 0%, color-mix(in srgb, var(--500) 29%, transparent), transparent),
-    radial-gradient(ellipse 110% 68% at 0% 90%, color-mix(in srgb, var(--color3) 42%, transparent), transparent),
-    radial-gradient(ellipse 75% 45% at 100% 65%, color-mix(in srgb, var(--color5) 35%, transparent), transparent),
-    linear-gradient(160deg, var(--neutral-100), color-mix(in srgb, var(--color4) 30%, var(--neutral-100)));
+  --light-gradient: linear-gradient(
+    to bottom left,
+    var(--neutral-100) 10%,
+    color-mix(in srgb, var(--color5) 60%, var(--neutral-100)) 38%,
+    color-mix(in srgb, color-mix(in srgb, var(--color4) 75%, var(--color3)) 50%, var(--neutral-100)) 60%,
+    color-mix(in srgb, var(--300) 45%, var(--neutral-100)) 79%,
+    var(--neutral-100) 98%
+  );
   --app-background: var(--neutral-100);
   --app-background-image: var(--light-gradient);
   --app-card: linear-gradient(
@@ -79,6 +82,9 @@
     color-mix(in srgb, var(--color5) 12%, var(--neutral-100)),
     color-mix(in srgb, var(--color3) 10%, var(--neutral-100))
   );
+  --frost: var(--neutral-100);
+  --frost-edge: var(--neutral-100);
+  --frost-shadow: var(--800);
   --shadow-card: 0 var(--spacing-xxs) var(--spacing-s) color-mix(in srgb, var(--800) 9%, transparent);
   --app-text: var(--neutral-b);
   --app-secondary: var(--app-text);
@@ -105,11 +111,16 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --app-background: var(--neutral-b);
-  --app-background-image:
-    radial-gradient(ellipse 115% 68% at 100% 0%, color-mix(in srgb, var(--500) 24%, transparent), transparent),
-    radial-gradient(ellipse 75% 45% at 100% 65%, color-mix(in srgb, var(--color5) 6%, transparent), transparent),
-    radial-gradient(ellipse 110% 68% at 0% 90%, color-mix(in srgb, var(--color3) 28%, var(--neutral-b)), var(--neutral-b));
+  --app-background-image: linear-gradient(
+    210deg,
+    color-mix(in srgb, var(--500) 24%, var(--neutral-b)),
+    color-mix(in srgb, var(--color3) 16%, var(--neutral-b)) 44%,
+    var(--neutral-b) 94%
+  );
   --app-card: linear-gradient(120deg, var(--dark-surface), color-mix(in srgb, var(--color3) 8%, var(--dark-surface)));
+  --frost: var(--dark-surface);
+  --frost-edge: color-mix(in srgb, var(--200) 30%, transparent);
+  --frost-shadow: var(--neutral-b);
   --shadow-card: 0 var(--spacing-xxs) var(--spacing-s) color-mix(in srgb, var(--neutral-b) 40%, transparent);
   --app-text: var(--neutral-100);
   --app-secondary: var(--neutral-600);

@@ -4,16 +4,13 @@
   import ProfileStat from '../components/ProfileStat.svelte'
   import OpinionDetailScreen from './OpinionDetailScreen.svelte'
   import filamenti from '../assets/me/filamenti.png'
-  import { activity, days, today } from '../lib/profileWeek.js'
+  import { activity, days } from '../lib/profileWeek.js'
 
-  let { opinion = null } = $props()
-
-  let selectedDate = $state(today)
-  let selectedDay = $derived(days.find(day => day.date === selectedDate))
+  let { opinion = null, selectedDay = $bindable() } = $props()
   let selectedOpinion = $derived(selectedDay.opinion)
 
   $effect(() => {
-    if (opinion) selectedDate = opinion.dayOfMonth
+    if (opinion) selectedDay = days.find(day => day.opinion?.slug === opinion.slug)
   })
 </script>
 
@@ -33,41 +30,23 @@
         </div>
       </div>
 
-      <ProfileWeek {days} {today} bind:selectedDate />
-
-      <section
-        class="intervention-container"
-        id="profile-intervention"
-        aria-label={`Intervento di ${selectedDate === today ? 'oggi' : selectedDay.name.toLowerCase()}`}
-        aria-live="polite"
-        aria-atomic="true"
-        data-node-id="44:343"
-      >
-        <svelte:element
-          this={selectedOpinion ? 'a' : 'div'}
-          class="intervention bubble"
-          href={selectedOpinion ? '#me/' + selectedOpinion.slug : undefined}
-          data-opinion-link={selectedOpinion?.slug}
-          data-node-id="44:342"
-        >
-          <p data-node-id="44:344">{selectedOpinion ? `“${selectedOpinion.text}”` : selectedDay.emptyMessage ?? 'Ancora nessuna opinione'}</p>
-        </svelte:element>
-      </section>
+      <div class="intervention-container bubble" data-node-id="44:343">
+        <ProfileWeek bind:selectedDay />
+        <p class="intervention" id="profile-intervention" aria-live="polite" aria-atomic="true" data-node-id="44:342">
+          {selectedOpinion ? `“${selectedOpinion.preview}”` : selectedDay.emptyMessage}
+        </p>
+      </div>
 
       <section class="statistics" aria-labelledby="profile-statistics">
         <h2 class="profile-heading" id="profile-statistics">Statistiche</h2>
-        <ul class="stats" class:single={!selectedOpinion} data-node-id="44:368" aria-label="Statistiche personali">
+        <ul class="stats" data-node-id="44:368" aria-label="Statistiche personali">
           <ProfileStat value="35.57" label="Minuti registrati" nodeId="44:358" />
-          {#if selectedOpinion}
-            <ProfileStat value="2gg" label="Al provvedimento" nodeId="44:365" />
-          {/if}
+          <ProfileStat value="2gg" label="Al provvedimento" nodeId="44:365" />
         </ul>
 
         <ul class="stats activity" aria-label="Giorni in cui hai espresso un’opinione">
           <ProfileStat value="{activity.streak}gg" label="Serie in corso" />
           <ProfileStat value="{activity.longestStreak}gg" label="Serie più lunga" />
-          <ProfileStat value={activity.monthlyCount} label="Giorni attivi nel mese" />
-          <ProfileStat value="{activity.weeklyCount}/{activity.weeklyGoal}" label="Obiettivo settimanale" />
         </ul>
       </section>
     </div>
@@ -106,8 +85,7 @@
     font-size: clamp(var(--font-size-4), 7.3cqi, var(--font-size-5));
   }
 
-  .opinions:has(.opinions-summary:focus-visible),
-  .intervention:focus-visible {
+  .opinions:has(.opinions-summary:focus-visible) {
     outline: var(--border-width) solid var(--app-action);
     outline-offset: var(--spacing-xxs);
   }
@@ -170,17 +148,15 @@
   }
 
   .intervention-container {
-    padding: var(--spacing-s) var(--spacing-m);
+    position: relative;
+    margin-inline: var(--spacing-m);
+    padding: var(--spacing-s) var(--spacing-s) var(--spacing-xs);
   }
 
   .intervention {
-    display: block;
-    padding: var(--spacing-m) var(--spacing-l);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .intervention p {
+    margin: var(--spacing-s) var(--spacing-xs) 0;
+    padding-block: var(--spacing-s);
+    border-block-start: var(--border-width) solid color-mix(in srgb, currentColor 12%, transparent);
     font-size: var(--font-size-4);
     font-style: italic;
   }
@@ -204,10 +180,6 @@
     margin: 0;
     padding: 0 var(--spacing-m) 0 var(--spacing-l);
     list-style: none;
-  }
-
-  .stats.single {
-    grid-template-columns: 1fr;
   }
 
   .activity {

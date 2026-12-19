@@ -1,102 +1,119 @@
 <script>
-  let { days, today, selectedDate = $bindable() } = $props()
+  import { currentMonth, days } from '../lib/profileWeek.js'
+  import LiveIcon from './LiveIcon.svelte'
+  import chevron from '../assets/live/chevron.svg'
+
+  let { selectedDay = $bindable() } = $props()
 </script>
 
-<section class="week" data-node-id="44:535" aria-labelledby="profile-month">
-  <h2 class="profile-heading" id="profile-month" data-node-id="44:1259">Novembre 2026</h2>
+<div class="week" data-node-id="44:535">
+  <h2 data-node-id="44:1259">
+    <a href="#calendario" aria-label={`Apri calendario, ${currentMonth.title}`}>
+      {currentMonth.title}
+      <LiveIcon asset={chevron} width="14px" height="8px" />
+    </a>
+  </h2>
   <ol data-node-id="44:1261">
-    {#each days as day (day.date)}
+    {#each days as day (day.key)}
       <li>
         <button
           type="button"
-          class:sunday={day.isSunday}
-          class:selected={day.date === selectedDate}
-          class:today={day.date === today}
-          aria-label={`${day.name} ${day.date} novembre 2026`}
-          aria-current={day.date === today ? 'date' : undefined}
-          aria-pressed={day.date === selectedDate}
+          aria-label={`${day.name} ${day.label}`}
+          aria-pressed={day.key === selectedDay.key}
+          aria-current={day.isToday ? 'date' : undefined}
           aria-controls="profile-intervention"
-          onclick={() => selectedDate = day.date}
+          data-opinion-link={day.opinion?.slug}
+          onclick={() => (selectedDay = day)}
         >
-          <time datetime={'2026-11-' + day.date}>
-            <span class="weekday">{day.letter}</span>
-            <span>{day.date}</span>
+          <time datetime={day.key} class:sunday={day.isSunday}>
+            <span>{day.name[0]}</span>
+            {day.date}
           </time>
         </button>
       </li>
     {/each}
   </ol>
-</section>
+</div>
 
 <style>
-  .week {
-    box-sizing: border-box;
-    min-block-size: 108px;
-    padding-block-start: var(--spacing-m);
-    color: var(--app-text);
+  h2 {
+    margin: 0;
+    color: inherit;
+    font: bold var(--font-size-3) var(--font-family-base);
   }
 
-  ol {
+  a {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-block: calc(var(--spacing-s) - var(--spacing-xs)) 0;
-    margin-inline: clamp(0px, (100% - 7 * var(--touch-target-min)) / 2, var(--spacing-m));
+    gap: var(--spacing-xs);
+    min-block-size: var(--touch-target-min);
+    padding-inline: var(--spacing-xs);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Extend the calendar link across the card, below the day buttons. */
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--spacing-xl);
+  }
+
+  h2 :global(.live-icon) {
+    color: var(--neutral-700);
+    rotate: 90deg;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  li {
-    inline-size: min(var(--touch-target-min), calc(100% / 7));
-  }
-
   button {
-    display: grid;
-    place-items: center;
+    position: relative;
+    display: block;
     inline-size: 100%;
-    min-block-size: var(--touch-target-min);
     padding: 0;
     border: 0;
-    border-radius: var(--spacing-xl);
     background: transparent;
     color: inherit;
     font: inherit;
     cursor: pointer;
   }
 
+  a:focus-visible,
   button:focus-visible {
     outline: var(--border-width) solid var(--app-action);
-    outline-offset: calc(-1 * var(--border-width));
+    outline-offset: var(--border-width);
   }
 
   time {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    inline-size: min(100%, calc(var(--spacing-l) + var(--spacing-xxs)));
+    display: grid;
+    justify-items: center;
+    inline-size: min(100%, 36px);
+    margin-inline: auto;
     gap: var(--spacing-xxs);
     padding-block: var(--spacing-xs);
-    border-radius: var(--spacing-xl);
+    border-radius: var(--radius-pill);
     font-size: var(--font-size-2);
   }
 
-  .weekday {
+  time span {
     font-size: var(--font-size-3);
     line-height: calc(var(--font-size-5) * var(--line-height-base));
   }
 
-  .sunday:not(.selected) time {
-    color: var(--app-accent);
+  .sunday {
+    color: var(--app-action);
   }
 
-  .selected time {
-    background-color: var(--app-selection);
+  button[aria-pressed='true'] time {
+    background: var(--app-selection);
     color: var(--neutral-100);
   }
-
-  .today:not(.selected) time {
-    outline: var(--border-width) solid var(--app-secondary);
-    outline-offset: calc(-1 * var(--border-width));
-  }
-
 </style>

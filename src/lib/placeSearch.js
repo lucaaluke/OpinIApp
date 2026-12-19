@@ -1,9 +1,9 @@
 export const mapStart = [45.4698, 9.1864]
 
 export const mapPlaces = [
-  { id: 'duomo', label: 'Duomo di Milano', position: [45.4641669, 9.1916121] },
-  { id: 'castello', label: 'Castello Sforzesco', position: [45.4703009, 9.1780912] },
-  { id: 'arco', label: 'Arco della Pace', position: [45.4756927, 9.1724257] },
+  { id: 'duomo', label: 'Duomo di Milano', description: 'Piazza del Duomo, 20122 Milano', position: [45.4641669, 9.1916121] },
+  { id: 'castello', label: 'Castello Sforzesco', description: 'Piazza Castello, 20121 Milano', position: [45.4703009, 9.1780912] },
+  { id: 'arco', label: 'Arco della Pace', description: 'Piazza Sempione, 20154 Milano', position: [45.4756927, 9.1724257] },
 ]
 
 function normalizePlaceName(value) {
@@ -16,8 +16,8 @@ export function searchLocalPlaces(query) {
 
   const words = term.split(/\s+/)
   return mapPlaces.filter(place => {
-    const name = normalizePlaceName(place.label)
-    return words.every(word => name.includes(word))
+    const text = normalizePlaceName(`${place.label} ${place.description}`)
+    return words.every(word => text.includes(word))
   })
 }
 
@@ -55,13 +55,14 @@ export async function searchPlaces(query, signal) {
     const [lon, lat] = geometry.coordinates
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue
 
-    const { name, street, housenumber, city, district, state, country, osm_type, osm_id } = properties
+    const { name, street, housenumber, postcode, city, district, state, country, osm_type, osm_id } = properties
     const address = [street, housenumber].filter(Boolean).join(' ')
     const label = name || address || city || district || state || country
     const id = `${osm_type}:${osm_id}`
     if (!label || places.has(id)) continue
 
-    const description = [...new Set([address, city || district || state, country])]
+    const locality = [postcode, city || district || state].filter(part => part && part !== label).join(' ')
+    const description = [...new Set([address, locality, country])]
       .filter(part => part && part !== label)
       .join(', ')
 

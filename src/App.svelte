@@ -3,6 +3,7 @@
   import SplashScreen from './screens/SplashScreen.svelte'
   import DiscussioneLive from './screens/DiscussioneLive.svelte'
   import MeScreen from './screens/MeScreen.svelte'
+  import CalendarScreen from './screens/CalendarScreen.svelte'
   import OpinionsScreen from './screens/OpinionsScreen.svelte'
   import HistoryScreen from './screens/HistoryScreen.svelte'
   import MapScreen from './screens/MapScreen.svelte'
@@ -41,6 +42,7 @@
   const screens = {
     aggiornamenti: DiscussioneLive,
     me: MeScreen,
+    calendario: CalendarScreen,
     opinioni: OpinionsScreen,
     cronologia: HistoryScreen,
     mappa: MapScreen,
@@ -58,19 +60,40 @@
     return { section: !slug && !rest.length && Object.hasOwn(screens, section) ? section : 'aggiornamenti', opinion: null }
   }
 
-  let route = $state.raw(readRoute())
+  const initialRoute = readRoute()
+  let route = $state.raw(initialRoute)
+  let profileDay = $state.raw(days.find(day => day.isToday))
   let glassMap = $state.raw(null)
-  let backHrefs = $state({ impostazioni: '#aggiornamenti', cronologia: '#me' })
+  const defaultBackHrefs = { impostazioni: '#aggiornamenti', cronologia: '#me' }
+  let backHrefs = $state.raw(getBackHrefs(initialRoute.section, defaultBackHrefs))
   let Screen = $derived(screens[route.section])
+  let activeTab = $derived.by(() => {
+    // Settings and history belong to the section that opened them.
+    let section = route.section
+    while (Object.hasOwn(backHrefs, section)) {
+      section = backHrefs[section].slice(1).split('/')[0]
+    }
+    return section === 'calendario' || section === 'opinioni' ? 'me' : section
+  })
+
+  function getBackHrefs(section, links, previous) {
+    if (!Object.hasOwn(links, section)) return links
+    // Keep each visit's origin on browser back, forward and reload.
+    if (history.state?.opiniaBackHrefs) return history.state.opiniaBackHrefs
+
+    if (previous && links[previous.section] !== '#' + section) {
+      const href = '#' + previous.section + (previous.opinion ? '/' + previous.opinion.slug : '')
+      links = { ...links, [section]: href }
+    }
+    history.replaceState({ ...history.state, opiniaBackHrefs: links }, '')
+    return links
+  }
 
   async function syncSection() {
     const next = readRoute()
     const previous = route
     if (previous.section === next.section && previous.opinion === next.opinion) return
-    // Keep the original destination when returning between settings and history.
-    if (Object.hasOwn(backHrefs, next.section) && backHrefs[previous.section] !== '#' + next.section) {
-      backHrefs[next.section] = '#' + previous.section + (previous.opinion ? '/' + previous.opinion.slug : '')
-    }
+    backHrefs = getBackHrefs(next.section, backHrefs, previous)
     route = next
     await tick()
 
@@ -91,11 +114,13 @@
 
 <div class="app-shell">
   <SplashScreen>
-    <div class="app-screen" class:full-viewport={route.opinion || route.section === 'impostazioni' || route.section === 'mappa'}>
+    <div class="app-screen" class:full-viewport={route.section === 'impostazioni' || route.section === 'mappa'}>
       {#if route.section === 'opinioni'}
         <OpinionsScreen opinion={route.opinion} />
       {:else if route.section === 'me'}
-        <MeScreen opinion={route.opinion} />
+        <MeScreen opinion={route.opinion} bind:selectedDay={profileDay} />
+      {:else if route.section === 'calendario'}
+        <CalendarScreen bind:selectedDay={profileDay} />
       {:else if route.section === 'impostazioni'}
         <SettingsScreen backHref={backHrefs.impostazioni} />
       {:else if route.section === 'cronologia'}
@@ -106,9 +131,7 @@
         <Screen />
       {/if}
     </div>
-    {#if !route.opinion}
-      <LiveTabBar active={route.section} map={route.section === 'mappa' ? glassMap : null} />
-    {/if}
+    <LiveTabBar active={activeTab} section={route.section} map={route.section === 'mappa' ? glassMap : null} />
   </SplashScreen>
 </div>
 

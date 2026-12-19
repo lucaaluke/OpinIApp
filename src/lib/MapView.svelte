@@ -15,6 +15,7 @@
   const unavailable = 'Impossibile caricare la mappa. Riprova tra poco.'
   const sheetId = $props.id()
   const headingId = sheetId + '-title'
+  const addressId = sheetId + '-address'
 
   let { place = null, placesExpanded, mapClip, onGlassMapChange, getMapInsets, onPinOpen } = $props()
   let container
@@ -161,10 +162,22 @@
 </figure>
 
 <div class="sheet-dock">
-  <div id={sheetId} class="place-sheet bubble" class:open={sheetOpen} role="dialog" aria-labelledby={headingId} inert={!sheetOpen}>
-    <h2 id={headingId}>{sheetPlace?.label ?? ''}</h2>
+  <div
+    id={sheetId}
+    class="place-sheet bubble"
+    class:open={sheetOpen}
+    role="dialog"
+    aria-labelledby={headingId}
+    aria-describedby={sheetPlace?.description ? addressId : undefined}
+    inert={!sheetOpen}
+  >
+    <div class="place-info">
+      <h2 id={headingId}>{sheetPlace?.label ?? ''}</h2>
+      {#if sheetPlace?.description}
+        <p id={addressId}>{sheetPlace.description}</p>
+      {/if}
+    </div>
     <button type="button" class="close" bind:this={closeButton} aria-label="Chiudi" onclick={() => closeSheet()}>
-      <span class="close-label" aria-hidden="true">Chiudi</span>
       <LiveIcon asset={closeIcon} width="16.7072px" height="16.7071px" />
     </button>
   </div>
@@ -291,6 +304,12 @@
     outline-offset: calc(-1 * var(--spacing-xxs));
   }
 
+  /* The map tiles stay light in both themes. */
+  :global([data-theme='dark']) .map-status,
+  :global([data-theme='dark']) .place-sheet {
+    --frost-base: color-mix(in srgb, var(--neutral-b) 68%, transparent);
+  }
+
   .map-status {
     position: absolute;
     inset-block-start: calc(var(--map-header) + var(--spacing-xl));
@@ -322,8 +341,7 @@
     justify-content: space-between;
     gap: var(--spacing-s);
     box-sizing: border-box;
-    padding: var(--spacing-xl) var(--spacing-m);
-    border-radius: var(--radius-pill);
+    padding: var(--spacing-l) var(--spacing-m);
     opacity: 0;
     translate: 0 var(--spacing-l);
     visibility: hidden;
@@ -340,10 +358,19 @@
     pointer-events: auto;
   }
 
+  .place-info {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
   h2 {
     margin: 0;
     font-size: var(--font-size-3);
-    overflow-wrap: anywhere;
+  }
+
+  .place-info p {
+    margin: var(--spacing-xs) 0 0;
+    font-size: var(--font-size-1);
   }
 
   .close {
@@ -352,7 +379,7 @@
     flex: none;
     min-inline-size: var(--touch-target-min);
     min-block-size: var(--touch-target-min);
-    padding: 0 var(--spacing-s);
+    padding: 0;
     border: var(--border-width) solid var(--app-action);
     border-radius: var(--radius-pill);
     background: var(--app-card);
@@ -364,15 +391,6 @@
   .close:focus-visible {
     outline: var(--border-width) solid var(--app-action);
     outline-offset: calc(-1 * var(--spacing-xxs));
-  }
-
-  .close-label,
-  .close > :global(.live-icon) {
-    grid-area: 1 / 1;
-  }
-
-  .close-label {
-    visibility: hidden;
   }
 
   @media (prefers-reduced-motion: reduce) {

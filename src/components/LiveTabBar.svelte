@@ -5,7 +5,7 @@
   import mapPin from '../assets/icons/nav-map.svg'
   import { attachNavbarGlass } from '../lib/navbarGlass.js'
 
-  let { active = 'aggiornamenti', map = null } = $props()
+  let { active, section, map = null } = $props()
   let bar = $state()
   let canvas = $state()
 
@@ -21,13 +21,13 @@
   const barIds = ['21:2109', '41:212', '44:600', '44:1134', '44:1223']
   const subpageIndex = { opinioni: 3, cronologia: 4 }
   let selectedIndex = $derived(tabs.findIndex(tab => tab.key === active))
-  let frameIndex = $derived(subpageIndex[active] ?? selectedIndex)
+  let frameIndex = $derived(subpageIndex[section] ?? selectedIndex)
 </script>
 
 <nav class="navbar-dock" data-node-id={navIds[frameIndex]} aria-label="Sezioni dell’app">
   <div class="navbar-glass" bind:this={bar}>
     <canvas class="glass-refraction" bind:this={canvas} aria-hidden="true" hidden></canvas>
-    <ul class="navbar" class:no-selection={selectedIndex < 0} class:middle-selection={selectedIndex === 1} class:end-selection={selectedIndex === 2} data-node-id={barIds[frameIndex]}>
+    <ul class="navbar" class:middle-selection={selectedIndex === 1} class:end-selection={selectedIndex === 2} data-node-id={barIds[frameIndex]}>
       {#each tabs as tab (tab.label)}
         <li data-node-id={tab.ids[frameIndex]}>
           <a class="tab" class:current={active === tab.key} href={'#' + tab.key} aria-current={active === tab.key ? 'page' : undefined}>
@@ -122,21 +122,16 @@
     background: var(--app-nav-selection-gradient);
     box-shadow: var(--shadow-live-panel);
     translate: var(--selection-start) 0;
-    transition: translate var(--selection-motion), opacity var(--selection-motion);
+    transition: translate var(--selection-motion);
     pointer-events: none;
   }
 
-  .middle-selection,
-  .no-selection {
+  .middle-selection {
     --selection-start: calc((100cqw - var(--selection-width)) / 2 + var(--middle-offset));
   }
 
   .end-selection {
     --selection-start: calc(100cqw - var(--selection-inset) - var(--selection-width));
-  }
-
-  .no-selection::before {
-    opacity: 0;
   }
 
   li {

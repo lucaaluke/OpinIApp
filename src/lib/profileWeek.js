@@ -1,33 +1,67 @@
+import { opinions } from './opinions.js'
+
 export const today = 27
 
-export const days = [
-  { date: 23, letter: 'L', name: 'Lunedì', text: 'Per una visita specialistica nel pubblico mi hanno dato otto mesi di attesa.' },
-  { date: 24, letter: 'M', name: 'Martedì', text: 'Lo stipendio è fermo da anni, ma affitto e spesa continuano a salire.' },
-  { date: 25, letter: 'M', name: 'Mercoledì', text: 'Dopo le otto di sera dal mio paese non parte più nessun autobus.' },
-  { date: 26, letter: 'G', name: 'Giovedì', text: 'Nel mio comune i posti al nido finiscono prima che molte famiglie riescano a iscriversi.' },
-  { date: 27, letter: 'V', name: 'Venerdì', text: 'Nel mio quartiere è sempre più difficile trovare un medico di base.' },
-  {
-    date: 28,
-    letter: 'S',
-    name: 'Sabato',
-    text: 'Con un contratto a termine è difficile trovare un proprietario disposto ad affittare.',
-  },
-  { date: 29, letter: 'D', name: 'Domenica', isSunday: true, emptyMessage: 'Nessun provvedimento previsto' },
-].map(({ text, ...day }) => {
-  const upcoming = day.date > today
-  return {
-    ...day,
-    opinion: !upcoming && text ? {
-      slug: `intervento-${day.date}`,
-      dayOfMonth: day.date,
-      text,
-      date: `${day.date} novembre 2026`,
-    } : null,
-  }
-})
+// The profile simulation is anchored to November 2026.
+const profileMonth = Date.UTC(2026, 10, 1)
+const interventions = new Map([
+  [2, 'ritardi-treni'],
+  [4, null, 'Fuori dalla scuola manca un attraversamento pedonale. La mattina vedo i bambini passare tra le auto in doppia fila.'],
+  [5, null, 'Vorrei che la biblioteca restasse aperta almeno una sera a settimana. Quando esco dal lavoro è già chiusa.'],
+  [6, null, 'Ho prenotato il ritiro del vecchio frigorifero online. Mi hanno dato subito una data e sono passati puntuali.'],
+  [7, null, 'Al mercato hanno aggiunto una fontanella. Sarebbe utile averne una anche vicino ai giochi dei bambini.'],
+  [9, 'carta-identita'],
+  [12, null, 'Alla fermata davanti all’ospedale non ci sono panchine. Per mio padre aspettare in piedi anche solo dieci minuti è faticoso.'],
+  [14, null, 'Da quando hanno riaperto il ponte posso andare in bici al lavoro in un quarto d’ora. Manca solo un posto sicuro dove lasciarla.'],
+  [16, 'stipendi'],
+  [18, null, 'Ho scoperto per caso che la mensa scolastica offre tariffe ridotte. Mi sarebbe stato utile saperlo al momento dell’iscrizione.'],
+  [19, null, 'Nel mio condominio abbiamo abbassato il riscaldamento di un grado. Vorrei poter confrontare i consumi mese per mese.'],
+  [21, null, 'Sabato ho accompagnato mia madre al museo. Con l’ascensore guasto siamo riusciti a visitare solo il piano terra.'],
+  [23, 'liste-attesa', 'Per una visita specialistica nel pubblico mi hanno dato otto mesi di attesa.'],
+  [25, 'autobus-serali', 'Dopo le otto di sera dal mio paese non parte più nessun autobus.'],
+  [26, 'posti-al-nido', 'Nel mio comune i posti al nido finiscono prima che molte famiglie riescano a iscriversi.'],
+  [27, 'medico-di-base', 'Nel mio quartiere è sempre più difficile trovare un medico di base.'],
+].map(([day, slug, preview]) => {
+  const text = opinions.find(opinion => opinion.slug === slug)?.text ?? `“${preview}”`
+  return [day, { text, preview: preview ?? text }]
+}))
 
-// Sample days with an opinion in November, before the week shown in the profile.
-const earlierOpinionDays = [2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 16, 18, 19, 20, 21]
+export const weekdays = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica']
+const monthFormat = new Intl.DateTimeFormat('it-IT', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+export function getMonth(offset) {
+  const first = new Date(profileMonth)
+  first.setUTCMonth(first.getUTCMonth() + offset)
+  const month = monthFormat.format(first)
+  const start = (first.getUTCDay() + 6) % 7
+  const length = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate()
+  const prefix = first.toISOString().slice(0, 7)
+
+  const days = Array.from({ length }, (_, index) => {
+    const date = index + 1
+    const name = weekdays[(start + index) % 7]
+    const isSunday = name === 'Domenica'
+    const intervention = offset === 0 && interventions.get(date)
+    const hasSpoken = Boolean(intervention)
+    const label = `${date} ${month}`
+    let emptyMessage = 'Nessuna opinione'
+    if (isSunday) emptyMessage = 'Nessun intervento previsto'
+    else if (offset > 0 || (offset === 0 && date > today)) emptyMessage = 'Nessuna opinione ancora'
+
+    return {
+      date, name, label, isSunday, hasSpoken, emptyMessage,
+      key: `${prefix}-${String(date).padStart(2, '0')}`,
+      isToday: offset === 0 && date === today,
+      opinion: intervention ? { ...intervention, slug: `intervento-${date}`, dayOfMonth: date, date: label } : null,
+    }
+  })
+
+  return { title: month[0].toUpperCase() + month.slice(1), start, days }
+}
+
+export const currentMonth = getMonth(0)
+const weekStart = today - 1 - ((currentMonth.start + today - 1) % 7)
+export const days = currentMonth.days.slice(weekStart, weekStart + 7)
 
 export function getActivityStats(week, currentDay, previousDays) {
   const activeDays = new Set(previousDays.filter(date => date <= currentDay))
@@ -47,4 +81,5 @@ export function getActivityStats(week, currentDay, previousDays) {
   return { streak, longestStreak, monthlyCount: activeDays.size, weeklyCount, weeklyGoal: goalDays.length }
 }
 
+const earlierOpinionDays = currentMonth.days.slice(0, weekStart).filter(day => day.hasSpoken).map(day => day.date)
 export const activity = getActivityStats(days, today, earlierOpinionDays)
